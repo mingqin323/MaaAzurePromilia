@@ -28,6 +28,7 @@ def main() -> int:
     p.add_argument("y", type=int, nargs="?")
     p.add_argument("--to", type=int, nargs=2, metavar=("X2", "Y2"), help="滑动终点")
     p.add_argument("--duration", type=int, default=500, help="滑动时长 ms")
+    p.add_argument("--hold", type=int, default=0, help="长按 ms 后再拖动（配合 --to）")
     p.add_argument("--wait", type=float, default=2.0)
     p.add_argument("--out", default="debug/tap.png")
     p.add_argument("--title", default=r"^AzurPromiliaJP$")
@@ -47,7 +48,19 @@ def main() -> int:
     ctrl.post_screencap().wait()  # 先截一次，确定缩放比例
 
     if a.x is not None and a.y is not None:
-        if a.to:
+        if a.to and a.hold:
+            # 长按拖动：按下 → 停留 → 分步移动 → 抬起
+            ctrl.post_touch_down(a.x, a.y).wait()
+            time.sleep(a.hold / 1000)
+            steps = 20
+            for i in range(1, steps + 1):
+                x = a.x + (a.to[0] - a.x) * i // steps
+                y = a.y + (a.to[1] - a.y) * i // steps
+                ctrl.post_touch_move(x, y).wait()
+                time.sleep(a.duration / 1000 / steps)
+            time.sleep(0.2)
+            ctrl.post_touch_up().wait()
+        elif a.to:
             ctrl.post_swipe(a.x, a.y, a.to[0], a.to[1], a.duration).wait()
         else:
             ctrl.post_click(a.x, a.y).wait()
