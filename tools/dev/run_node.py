@@ -49,6 +49,12 @@ def main() -> int:
     res = Resource()
     res.post_bundle(ROOT / "assets" / "resource").wait()
 
+    # 直接在本进程注册 agent 里的自定义动作（不走 AgentServer）
+    sys.path.insert(0, str(ROOT / "agent"))
+    import registry  # noqa: E402
+
+    registry.register_to_resource(res)
+
     ctrl = Win32Controller(
         win.hwnd,
         screencap_method=getattr(Screencap, a.screencap),

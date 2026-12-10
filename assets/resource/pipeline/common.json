@@ -1,6 +1,15 @@
 {
     // 通用节点：一般以 [JumpBack] 方式挂在其它节点的 next 里，处理完回到原来的 next 列表
     // 注意：野外 HUD 下鼠标点击 = 攻击，打开菜单只能按 ESC（键盘需前台 Seize）
+    "Agent_OCR": {
+        "desc": "agent 里 Game.ocr() 使用的通用 OCR 节点，roi/expected 由代码覆写",
+        "recognition": "OCR"
+    },
+    "Agent_Match": {
+        "desc": "agent 里 Game.match() 使用的通用模板匹配节点，template/roi 由代码覆写",
+        "recognition": "TemplateMatch",
+        "template": "cook/star_badge.png"
+    },
     "Common_Reconnect": {
         "desc": "断线弹窗「再接続 / 接続が切れました。再試行しますか？」→ 点「確認」",
         "recognition": "OCR",

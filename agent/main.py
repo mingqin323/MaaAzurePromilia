@@ -3,6 +3,8 @@ import sys
 from maa.agent.agent_server import AgentServer
 from maa.toolkit import Toolkit
 
+import registry
+
 
 def main():
     Toolkit.init_option("./")
@@ -14,6 +16,7 @@ def main():
 
     socket_id = sys.argv[-1]
 
+    registry.register_to_agent_server()
     AgentServer.start_up(socket_id)
     AgentServer.join()
     AgentServer.shut_down()
