@@ -161,7 +161,7 @@ class Kitchen:
         if got == dish.name:
             return True
         log(f"按记录位置点到的是「{got}」，不是「{dish.name}」，整表重新找")
-        if not self.g.find_text("^調理場$|^製粉所$|^.{2,5}所$", [60, 112, 120, 30]):
+        if not self.g.find_text(r"^.{2,5}(所|場|房|炉)$", [60, 112, 120, 30]):
             log("当前已不在设施界面（可能被网络重载甩回野外）")
             return False
         self.scroll_top()
@@ -354,6 +354,14 @@ class Kitchen:
         self.g.click(*self._qty(QTY_MIN[0]), wait=0.4)
         return (top if top is not None else -1), ing
 
+    def max_qty(self) -> int | None:
+        """点 MAX 读出当前能排的最大数量（受材料和单批上限限制），再点回 MIN。"""
+        self.locate_qty_row()
+        self.g.click(*self._qty(QTY_MAX[0]), wait=0.6)
+        top = self.read_qty()
+        self.g.click(*self._qty(QTY_MIN[0]), wait=0.4)
+        return top
+
     def free_slots(self) -> int:
         return len([t for t in self.g.ocr(QUEUE_ROI) if "待機中" in t.text])
 
@@ -379,6 +387,9 @@ class Kitchen:
                 f"当前空槽 {self.free_slots()}）")
             return total
         done = 0
+        top = self.max_qty()   # 游戏里单批的实际上限（MAX 按钮给出的数量）
+        if top:
+            batch_max = min(batch_max, top)
         while total - done > 0 and not self.g.stopping():
             if self.free_slots() <= keep_slots:
                 break

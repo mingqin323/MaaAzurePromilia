@@ -217,17 +217,16 @@ class AddSeeds(CustomAction):
         return True
 
 
-class SellGold(CustomAction):
-    """商品の売却：只卖右下角带「↑xx%」涨价标记的金色料理（全部数量）。
+class SellRising(CustomAction):
+    """商品の売却：卖掉右下角带「↑xx%」涨价标记的物品（全部数量）。
 
-    1. 筛选只留「料理」+「金色」（筛选状态会被游戏记住，按标签底色判断勾选与否再点）；
+    1. 筛选只留指定的种类和稀有度（每次进来筛选会重置，按标签底色判断勾选与否再点）；
     2. 打开「上昇率順に並べ替え」，带标记的排在最前；
     3. 「最大モード」下逐张点带标记的卡片放进出售栏，点「売却」并确认。
-    custom_action_param: {"dry_run": false}"""
+    custom_action_param: {"categories": ["料理"], "rarities": ["金色"], "dry_run": false}"""
 
     FILTER_BTN = (451, 605)
     FILTER_ROI = [300, 230, 690, 265]   # 只看完整显示的标签（上下边缘的会被渐隐，底色判断不准）
-    KEEP = ("料理", "金色")
     SORT_ON = (787, 609)
     CARD_X = [(437, 650), (657, 870)]
     CARD_TOP = [176, 261, 346, 431]
@@ -242,7 +241,7 @@ class SellGold(CustomAction):
         _, _, v = Game.hsv_at(image, x, t.cy - 3, x + 10, t.cy + 3)
         return v < 0.5
 
-    def set_filter(self, g: Game) -> bool:
+    def set_filter(self, g: Game, keep: tuple[str, ...]) -> bool:
         g.click(*self.FILTER_BTN, wait=1.5)
         if not g.wait_text("フィルター", [190, 170, 120, 28], timeout=5):
             log("筛选窗口没打开")
@@ -255,11 +254,11 @@ class SellGold(CustomAction):
                 if len(label) < 2 or label in seen or label.startswith("種類") or "レアリティ" in label:
                     continue
                 seen.add(label)
-                want = label in self.KEEP
+                want = label in keep
                 if self.pill_checked(image, t) != want:
                     g.click(616 if t.cx < 640 else 951, t.cy, wait=0.4)   # 标签右端的勾选框
             g.swipe(640, 480, 640, 300, 600, wait=1.0)
-        log(f"筛选：只留 {self.KEEP}（看到的标签 {sorted(seen)}）")
+        log(f"筛选：只留 {keep}（看到的标签 {sorted(seen)}）")
         g.click(957, 583, wait=2.0)   # 確認
         return True
 
@@ -273,20 +272,21 @@ class SellGold(CustomAction):
 
     @staticmethod
     def has_badge(image, x0: int, x1: int, top: int) -> bool:
-        """卡片右下角的青绿色圆形涨价标记。绿色底的卡片（绿色稀有度）也会被误判，
-        所以必须先把筛选设成只看金色。"""
+        """卡片右下角的青绿色涨价标记。标记的青绿色亮度约 0.6；
+        绿色稀有度卡片的薄荷绿底色更亮（约 0.85），用亮度区间排除。"""
         reg = image[top + 35:top + 77, x1 - 48:x1 - 2, ::-1].astype(float) / 255   # BGR → RGB
         mx, mn = reg.max(axis=2), reg.min(axis=2)
         s = (mx - mn) / np.maximum(mx, 1e-6)
         green = (reg[:, :, 1] > reg[:, :, 0] + 0.08) & (reg[:, :, 1] >= reg[:, :, 2] - 0.02) \
-            & (s > 0.3) & (mx > 0.35)
-        return int(green.sum()) > 250
+            & (s > 0.3) & (mx > 0.45) & (mx < 0.72)
+        return int(green.sum()) > 200
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
         param = json.loads(argv.custom_action_param or "{}") or {}
         dry = bool(param.get("dry_run", False))
+        keep = tuple(param.get("categories", ["料理"])) + tuple(param.get("rarities", ["金色"]))
         g = Game(context)
-        if not self.set_filter(g):
+        if not self.set_filter(g, keep):
             return True
         self.ensure_sort(g)
         image = g.shot()
@@ -302,7 +302,7 @@ class SellGold(CustomAction):
                 if not dry:
                     g.click((x0 + x1) // 2 - 40, top + 45, wait=0.8)   # 最大モード：整组放进出售栏
         if not picked:
-            log("没有带涨价标记的金色料理，不出售")
+            log("没有带涨价标记的物品，不出售")
             return True
         if dry:
             log(f"[dry_run] 会出售: {picked}")

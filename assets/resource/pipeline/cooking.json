@@ -506,8 +506,10 @@
         "expected": "^商品の売却$",
         "roi": [55, 18, 130, 28],
         "action": "Custom",
-        "custom_action": "SellGold",
+        "custom_action": "SellRising",
         "custom_action_param": {
+            "categories": ["料理"],
+            "rarities": ["金色"],
             "dry_run": false
         },
         "next": [

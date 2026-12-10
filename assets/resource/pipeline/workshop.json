@@ -1,0 +1,398 @@
+{
+    // 工作工房：ESC 菜单 → 農園本部 → 設備管理（一括受け取り）→ NO.23 工作工房「商品」页
+    //   → WorkshopDaily(materials)：做不了的加星商品缺木炭去溶鉱炉、缺金属去精錬所各做一批
+    //   → 有材料在做：等待 → 退出领取 → 重新进工作工房；没有：直接继续
+    //   → WorkshopDaily(craft)：所有加星商品金色优先、能做多少做多少
+    //   → 商品の売却（卖掉带涨价标记的工艺品）→ 回野外
+    "Workshop": {
+        "desc": "任务入口（野外 HUD、ESC 菜单或已在農園本部 / 設備管理 / 工作工房）",
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseItemsPopup",
+            "[JumpBack]Common_CloseLevelUp",
+            "WS_InShop",
+            "WS_OpenFacility",
+            "WS_CollectAll",
+            "WS_Find",
+            "WS_FindByNo",
+            "WS_FindByLeft",
+            "WS_Scroll",
+            "WS_OpenFarm",
+            "[JumpBack]Common_BackFromFarmSub",
+            "[JumpBack]Common_BackFromFacility",
+            "[JumpBack]Common_CloseObtain",
+            "[JumpBack]Common_HudOpenMenu"
+        ],
+        "timeout": 60000
+    },
+    "WS_OpenFarm": {
+        "desc": "ESC 菜单 → 底部「農園本部」",
+        "recognition": "OCR",
+        "expected": "ヘルプ",
+        "roi": [60, 645, 150, 45],
+        "action": "Click",
+        "target": [345, 650, 80, 30],
+        "post_delay": 4000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseItemsPopup",
+            "[JumpBack]Common_CloseLevelUp",
+            "WS_OpenFacility",
+            "WS_OpenFarm"
+        ],
+        "timeout": 30000
+    },
+    "WS_OpenFacility": {
+        "desc": "農園本部 → 左侧「設備管理」",
+        "recognition": "OCR",
+        "expected": "設備管理",
+        "roi": [100, 460, 120, 35],
+        "action": "Click",
+        "target": [45, 465, 60, 45],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_CollectAll",
+            "WS_Find",
+            "WS_FindByNo",
+            "WS_FindByLeft",
+            "WS_Scroll",
+            "WS_OpenFacility"
+        ],
+        "timeout": 30000
+    },
+    "WS_CollectAll": {
+        "desc": "設備管理：「一括受け取り」领取所有设施产出（清掉挡住名字的气泡、空出排队槽）",
+        "max_hit": 1,
+        "recognition": "OCR",
+        "expected": "一括受け取り",
+        "roi": [15, 525, 110, 25],
+        "action": "Click",
+        "target": [35, 575, 55, 55],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseItemsPopup",
+            "[JumpBack]Common_CloseLevelUp",
+            "WS_Find",
+            "WS_FindByNo",
+            "WS_FindByLeft",
+            "WS_Scroll"
+        ]
+    },
+    "WS_Scroll": {
+        "desc": "設備管理：还没看到 NO.23 工作工房就往下小步滑",
+        "max_hit": 10,
+        "recognition": "OCR",
+        "expected": "設備管理",
+        "roi": [55, 18, 100, 28],
+        "action": "Swipe",
+        "begin": [560, 600, 10, 10],
+        "end": [560, 400, 10, 10],
+        "duration": 800,
+        "post_delay": 1500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_Find",
+            "WS_FindByNo",
+            "WS_FindByLeft",
+            "WS_Scroll"
+        ]
+    },
+    "WS_Find": {
+        "desc": "設備管理：找到「工作工房」文字，点它下方的地块",
+        "recognition": "OCR",
+        "expected": "^工作工房$",
+        "roi": [100, 150, 920, 500],
+        "action": "Click",
+        "target_offset": [50, 40, 0, 0],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_InShop",
+            "WS_Find",
+            "WS_FindByNo",
+            "WS_FindByLeft"
+        ],
+        "timeout": 20000
+    },
+    "WS_FindByNo": {
+        "desc": "名字被产出气泡挡住时：用「NO.23」定位",
+        "recognition": "OCR",
+        "expected": "^N[O0]\\.?23$",
+        "roi": [100, 90, 920, 560],
+        "action": "Click",
+        "target_offset": [35, 70, 0, 0],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_InShop",
+            "WS_Find",
+            "WS_FindByNo",
+            "WS_FindByLeft"
+        ],
+        "timeout": 20000
+    },
+    "WS_FindByLeft": {
+        "desc": "NO.23 整块被气泡挡住时：用左边「NO.22」定位（右 232）",
+        "recognition": "OCR",
+        "expected": "^N[O0]\\.?22$",
+        "roi": [100, 90, 920, 560],
+        "action": "Click",
+        "target_offset": [267, 70, 0, 0],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_InShop",
+            "WS_Find",
+            "WS_FindByNo",
+            "WS_FindByLeft"
+        ],
+        "timeout": 20000
+    },
+    "WS_InShop": {
+        "desc": "已进入工作工房 → 第一阶段：缺木炭去溶鉱炉、缺金属去精錬所做一批",
+        "recognition": "OCR",
+        "expected": "^工作工房$",
+        "roi": [60, 112, 120, 30],
+        "action": "Custom",
+        "custom_action": "WorkshopDaily",
+        "custom_action_param": {
+            "phase": "materials",
+            "batch_max": 100,
+            "max_wait": 300,
+            "dry_run": false
+        },
+        "next": [
+            "WS_MatWait"
+        ]
+    },
+    "WS_MatWait": {
+        "desc": "等材料做完（pre_delay / next 由 WorkshopDaily(materials) 覆写；没有生产时直接做商品）",
+        "pre_delay": 0,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_Craft",
+            "WS_ReExit"
+        ]
+    },
+    "WS_ReExit": {
+        "desc": "有材料在做：退出工作工房去领取",
+        "recognition": "OCR",
+        "expected": "^工作工房$",
+        "roi": [60, 112, 120, 30],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 2500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_ReCollect",
+            "WS_ReExit"
+        ],
+        "timeout": 30000
+    },
+    "WS_ReCollect": {
+        "desc": "設備管理：再领一次产出（拿到做好的材料）",
+        "max_hit": 1,
+        "recognition": "OCR",
+        "expected": "一括受け取り",
+        "roi": [15, 525, 110, 25],
+        "action": "Click",
+        "target": [35, 575, 55, 55],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseItemsPopup",
+            "[JumpBack]Common_CloseLevelUp",
+            "WS_ReFind",
+            "WS_ReFindByNo",
+            "WS_ReFindByLeft",
+            "WS_ReScroll"
+        ],
+        "timeout": 20000
+    },
+    "WS_ReScroll": {
+        "max_hit": 10,
+        "recognition": "OCR",
+        "expected": "設備管理",
+        "roi": [55, 18, 100, 28],
+        "action": "Swipe",
+        "begin": [560, 600, 10, 10],
+        "end": [560, 400, 10, 10],
+        "duration": 800,
+        "post_delay": 1500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_ReFind",
+            "WS_ReFindByNo",
+            "WS_ReFindByLeft",
+            "WS_ReScroll"
+        ]
+    },
+    "WS_ReFind": {
+        "recognition": "OCR",
+        "expected": "^工作工房$",
+        "roi": [100, 150, 920, 500],
+        "action": "Click",
+        "target_offset": [50, 40, 0, 0],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_Craft",
+            "WS_ReFind",
+            "WS_ReFindByNo",
+            "WS_ReFindByLeft"
+        ],
+        "timeout": 20000
+    },
+    "WS_ReFindByNo": {
+        "recognition": "OCR",
+        "expected": "^N[O0]\\.?23$",
+        "roi": [100, 90, 920, 560],
+        "action": "Click",
+        "target_offset": [35, 70, 0, 0],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_Craft",
+            "WS_ReFind",
+            "WS_ReFindByNo",
+            "WS_ReFindByLeft"
+        ],
+        "timeout": 20000
+    },
+    "WS_ReFindByLeft": {
+        "recognition": "OCR",
+        "expected": "^N[O0]\\.?22$",
+        "roi": [100, 90, 920, 560],
+        "action": "Click",
+        "target_offset": [267, 70, 0, 0],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_Craft",
+            "WS_ReFind",
+            "WS_ReFindByNo",
+            "WS_ReFindByLeft"
+        ],
+        "timeout": 20000
+    },
+    "WS_Craft": {
+        "desc": "第二阶段：所有加星商品，金色优先，能做多少做多少",
+        "recognition": "OCR",
+        "expected": "^工作工房$",
+        "roi": [60, 112, 120, 30],
+        "action": "Custom",
+        "custom_action": "WorkshopDaily",
+        "custom_action_param": {
+            "phase": "craft",
+            "batch_max": 100,
+            "dry_run": false
+        },
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_ExitShop"
+        ]
+    },
+    "WS_ExitShop": {
+        "desc": "关闭工作工房",
+        "recognition": "OCR",
+        "expected": "^工作工房$",
+        "roi": [60, 112, 120, 30],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 2500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_ExitFacility",
+            "WS_ExitShop"
+        ],
+        "timeout": 30000
+    },
+    "WS_ExitFacility": {
+        "desc": "設備管理 → 右上角返回農園本部",
+        "recognition": "OCR",
+        "expected": "設備管理",
+        "roi": [55, 18, 100, 28],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 2500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_OpenSell",
+            "WS_ExitFacility"
+        ],
+        "timeout": 30000
+    },
+    "WS_OpenSell": {
+        "desc": "農園本部 → 左侧「商品の売却」",
+        "recognition": "OCR",
+        "expected": "商品の売却",
+        "roi": [140, 555, 140, 32],
+        "action": "Click",
+        "target": [85, 545, 60, 50],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_Sell",
+            "WS_OpenSell"
+        ],
+        "timeout": 30000
+    },
+    "WS_Sell": {
+        "desc": "商品の売却：卖掉带「↑xx%」涨价标记的工艺品（不分稀有度，全部数量）",
+        "recognition": "OCR",
+        "expected": "^商品の売却$",
+        "roi": [55, 18, 130, 28],
+        "action": "Custom",
+        "custom_action": "SellRising",
+        "custom_action_param": {
+            "categories": ["工芸品"],
+            "rarities": ["白色", "緑色", "青色", "紫色", "金色"],
+            "dry_run": false
+        },
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_CloseSell"
+        ]
+    },
+    "WS_CloseSell": {
+        "desc": "关闭商品の売却回到農園本部",
+        "recognition": "OCR",
+        "expected": "^商品の売却$",
+        "roi": [55, 18, 130, 28],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_ExitFarm",
+            "WS_CloseSell"
+        ],
+        "timeout": 30000
+    },
+    "WS_ExitFarm": {
+        "desc": "農園本部 → X 回到 ESC 菜单",
+        "recognition": "OCR",
+        "expected": "農園本部",
+        "roi": [55, 18, 100, 28],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "WS_Done",
+            "WS_ExitFarm"
+        ],
+        "timeout": 30000
+    },
+    "WS_Done": {
+        "desc": "回到 ESC 菜单 → 收尾回野外",
+        "recognition": "OCR",
+        "expected": "ヘルプ",
+        "roi": [60, 645, 150, 45],
+        "next": [
+            "Common_BackToHud"
+        ]
+    }
+}
