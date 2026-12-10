@@ -25,6 +25,16 @@
             }
         }
     ],
+    // 连接游戏窗口之前运行：游戏没开就启动启动器、点「スタート」并等待游戏窗口
+    // 需要 Python 3.10+ 且已安装 maafw（pip install maafw）
+    "pretask": {
+        "name": "launch_game",
+        "label": "启动游戏",
+        "exec": "python",
+        "args": [
+            "./agent/launch_game.py"
+        ]
+    },
     "resource": [
         {
             "name": "日服",

@@ -1,1 +1,48 @@
-{}
+{
+    // 启动游戏 → 主界面（野外 HUD）
+    // 游戏进程由 pretask（agent/launch_game.py）负责启动，这里只处理游戏窗口内的流程
+    "StartUp": {
+        "desc": "任务入口：在标题、加载、ESC 菜单之间循环，直到回到野外 HUD",
+        "next": [
+            "StartUp_MainHud",
+            "StartUp_EscMenu",
+            "StartUp_Title"
+        ],
+        "timeout": 300000
+    },
+    "StartUp_MainHud": {
+        "desc": "野外 HUD：左下角聊天键提示「Enter」（农园、野外都有，ESC 菜单里没有）",
+        "recognition": "OCR",
+        "expected": "^Enter$",
+        "roi": [10, 678, 80, 28]
+    },
+    "StartUp_EscMenu": {
+        "desc": "ESC 菜单：底部有「ヘルプ」，点右上角 X 关闭（PostMessage 发 ESC 键游戏收不到）",
+        "recognition": "OCR",
+        "expected": "ヘルプ",
+        "roi": [60, 645, 150, 45],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 1500,
+        "next": [
+            "StartUp_MainHud",
+            "StartUp_EscMenu",
+            "StartUp_Title"
+        ],
+        "timeout": 300000
+    },
+    "StartUp_Title": {
+        "desc": "标题画面：点击「旅を始める」",
+        "recognition": "OCR",
+        "expected": "旅を始める",
+        "roi": [480, 555, 320, 70],
+        "action": "Click",
+        "post_delay": 3000,
+        "next": [
+            "StartUp_MainHud",
+            "StartUp_EscMenu",
+            "StartUp_Title"
+        ],
+        "timeout": 300000
+    }
+}
