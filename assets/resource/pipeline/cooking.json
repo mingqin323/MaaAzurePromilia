@@ -391,7 +391,7 @@
         "timeout": 30000
     },
     "Cook_AddSeeds": {
-        "desc": "種倉庫：把缺料作物的种子收进去（crops 由 CookDaily(synth) 覆写）",
+        "desc": "種倉庫：缺料作物的种子换到最前面，再把物品栏里的同类种子收进去（crops 由 MillDaily 覆写）",
         "recognition": "OCR",
         "expected": "種倉庫",
         "roi": [590, 180, 110, 32],

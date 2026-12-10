@@ -57,8 +57,79 @@ def same_list(a, b) -> bool:
     return abs(a[590:690, LIST_X0:LIST_X1].astype(int) - b[590:690, LIST_X0:LIST_X1].astype(int)).mean() < 4
 
 
+SLOT_X = [377, 482, 587, 690, 795, 899]
+SLOT_Y = [300, 408]
+SLOTS = [(x, y) for y in SLOT_Y for x in SLOT_X]   # 種倉庫 12 格，按种植顺序
+
+
+def read_slot(g: Game, i: int) -> str:
+    """点开第 i 格的详情弹窗读名字，再点一次关掉。"""
+    x, y = SLOTS[i]
+    name = ""
+    for _ in range(2):   # 别的弹窗还开着时第一次点击只会把它关掉
+        g.click(x, y, wait=1.0)
+        # 只要短的种子名；上方说明文字「…小屋内の種の順番…」也含「の種」
+        hit = g.find_text(r"^.{1,16}の種$", [150, 150, 1110, 200])   # 最右列的弹窗在右侧（到 x≈1210）
+        if hit:
+            name = hit.text
+            break
+    if name:
+        g.click(x, y, wait=0.8)
+    return name
+
+
+def swap_slots(g: Game, a: int, b: int) -> None:
+    """把第 a 格拖到第 b 格（两格交换）。
+    实测：只用真实鼠标或只用 Seize 都拖不动；先用 Seize 长按把种子「拿起来」，
+    再用真实鼠标快速拖过去才会生效。"""
+    import realmouse
+
+    (x1, y1), (x2, y2) = SLOTS[a], SLOTS[b]
+    g.ctrl.post_touch_down(x1, y1).wait()
+    time.sleep(0.8)
+    for k in range(1, 11):
+        g.ctrl.post_touch_move(x1 + (x2 - x1) * k // 10, y1 + (y2 - y1) * k // 10).wait()
+        time.sleep(0.06)
+    time.sleep(0.2)
+    g.ctrl.post_touch_up().wait()
+    time.sleep(1.0)
+    hwnd = realmouse.find_game_hwnd()
+    if hwnd:
+        realmouse.drag(hwnd, x1, y1, x2, y2, hold_ms=100, move_ms=1000)
+    time.sleep(1.5)
+
+
+def reorder_seeds(g: Game, crops: list[str], dry: bool) -> list[str]:
+    """把種倉庫里名字含 crops 的种子依次换到最前面。返回调整后的格子名字。"""
+    names = [read_slot(g, i) for i in range(len(SLOTS))]
+    log(f"種倉庫顺序: {names}")
+    want = [i for i, n in enumerate(names) if n and any(c in n for c in crops)]
+    for k in range(len(want)):
+        j = next((i for i in range(k, len(names)) if names[i] and any(c in names[i] for c in crops)), None)
+        if j is None:
+            break
+        if j == k:
+            continue
+        if dry:
+            log(f"[dry_run] 第 {j + 1} 格 {names[j]} ↔ 第 {k + 1} 格 {names[k]}")
+        else:
+            for attempt in range(2):
+                swap_slots(g, j, k)
+                if read_slot(g, k) == names[j]:
+                    break
+                log(f"拖动没生效，重试（{names[j]} → 第 {k + 1} 格）")
+            else:
+                log(f"没能把 {names[j]} 挪到第 {k + 1} 格，停止调整顺序")
+                return names
+            log(f"{names[j]} 挪到第 {k + 1} 格")
+        names[j], names[k] = names[k], names[j]
+    return names
+
+
 class AddSeeds(CustomAction):
-    """在「種の管理」里把名字含指定作物的种子全部收进種倉庫。
+    """在「種の管理」里补种缺料作物：
+    1. 把種倉庫里这些作物的种子换到最前面（奇波按種倉庫顺序种植）；
+    2. 再尝试把物品栏里这些作物的种子全部收进種倉庫（倉庫 12 格满了就停）。
     custom_action_param: {"crops": ["シンゲツイモ", ...], "dry_run": false}"""
 
     # 详情弹窗跟随被点的卡片水平居中：名字 / MAX / 収納する 都按卡片中心 cx 偏移
@@ -92,6 +163,8 @@ class AddSeeds(CustomAction):
             return True
         g = Game(context)
         self.close_popup(g)
+        # 先把種倉庫里已有的缺料作物种子挪到最前面（奇波按種倉庫顺序种植）
+        reorder_seeds(g, crops, dry)
         for _ in range(4):  # 先滑回最左边（弹窗开着时滑不动）
             g.swipe(500, 645, 1000, 645, 300, wait=0.8)   # 要快：慢速按住卡片会变成长按拖拽
         time.sleep(0.8)
