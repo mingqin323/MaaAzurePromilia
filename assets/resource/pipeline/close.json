@@ -1,0 +1,12 @@
+{
+    // 收尾：关闭游戏（先正常关闭，不行再强制结束）和启动器
+    "CloseGame": {
+        "desc": "关闭游戏和启动器",
+        "action": "Custom",
+        "custom_action": "CloseGame",
+        "custom_action_param": {
+            "graceful_seconds": 30,
+            "close_launcher": true
+        }
+    }
+}

@@ -8,6 +8,8 @@
             "[JumpBack]Common_Reconnect",
             "StartUp_MainHud",
             "StartUp_Notice",
+            "StartUp_Maintenance",
+            "StartUp_TapClose",
             "StartUp_EscMenu",
             "StartUp_Title"
         ],
@@ -26,6 +28,8 @@
             "[JumpBack]Common_Reconnect",
             "StartUp_MainHud",
             "StartUp_Notice",
+            "StartUp_Maintenance",
+            "StartUp_TapClose",
             "StartUp_EscMenu",
             "StartUp_Title"
         ],
@@ -51,6 +55,8 @@
             "[JumpBack]Common_Reconnect",
             "StartUp_MainHud",
             "StartUp_Notice",
+            "StartUp_Maintenance",
+            "StartUp_TapClose",
             "StartUp_EscMenu",
             "StartUp_Title"
         ],
@@ -68,10 +74,39 @@
             "[JumpBack]Common_Reconnect",
             "StartUp_MainHud",
             "StartUp_Notice",
+            "StartUp_Maintenance",
+            "StartUp_TapClose",
             "StartUp_EscMenu",
             "StartUp_Title"
         ],
         "timeout": 300000
+    },
+
+    "StartUp_TapClose": {
+        "on_error": ["StartUp_Recover"],
+        "desc": "登录后的领取类弹窗（如小月卡每日领取、登录奖励）：画面上有「タップして閉じる / 画面をタップ」就点它",
+        "recognition": "OCR",
+        "expected": "タップ.*(閉じる|続ける|進む)|画面をタップ",
+        "roi": [0, 300, 1280, 420],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "StartUp_MainHud",
+            "StartUp_Notice",
+            "StartUp_Maintenance",
+            "StartUp_TapClose",
+            "StartUp_EscMenu",
+            "StartUp_Title"
+        ],
+        "timeout": 300000
+    },
+    "StartUp_Maintenance": {
+        "desc": "维护中：停止任务，不再重试",
+        "recognition": "OCR",
+        "expected": "メンテナンス中",
+        "roi": [250, 200, 780, 320],
+        "action": "StopTask"
     },
 
     // ---------- 异常恢复 ----------

@@ -1,15 +1,68 @@
 {
-    // 启动器窗口（Chrome_WidgetWin_1 / アズールプロミリア）上运行，由 agent/launch_game.py 调用
-    // 启动器截图缩放后约 1241×720
+    // 启动器窗口（Chrome_WidgetWin_1 / アズールプロミリア）上运行，由 agent/launch_game.py 循环调用 Launcher_Step
+    // 启动器截图缩放后约 1241×720。文字取自启动器 resources/app.asar 里的日文文案
+    "Launcher_Step": {
+        "desc": "看一眼启动器当前状态，处理一步后返回（由 launch_game.py 每隔几秒调用一次）",
+        "next": [
+            "Launcher_Start",
+            "Launcher_RestartYes",
+            "Launcher_Update",
+            "Launcher_Retry",
+            "Launcher_Repair",
+            "Launcher_Notice",
+            "Launcher_Busy"
+        ],
+        "timeout": 8000
+    },
     "Launcher_Start": {
-        "desc": "点击启动器右下角的「スタート」",
+        "desc": "右下角「スタート」",
         "recognition": "OCR",
         "expected": "^スタート$",
         "roi": [880, 580, 361, 100],
         "action": "Click",
         // 启动器刚打开时文字先出来、按钮还不响应，识别到后再等一会儿才点
         "pre_delay": 3000,
-        "timeout": 60000,
         "post_delay": 2000
+    },
+    "Launcher_Update": {
+        "desc": "游戏或启动器有新版本：「アップデート」（不含「アップデート中」）",
+        "recognition": "OCR",
+        "expected": "^アップデート$",
+        "action": "Click",
+        "pre_delay": 2000,
+        "post_delay": 5000
+    },
+    "Launcher_RestartYes": {
+        "desc": "启动器更新下载完：「…再起動して適用しますか？」→「はい」",
+        "recognition": "OCR",
+        "expected": "^はい$",
+        "action": "Click",
+        "post_delay": 5000
+    },
+    "Launcher_Retry": {
+        "desc": "网络错误等：「リトライ」",
+        "recognition": "OCR",
+        "expected": "^リトライ$",
+        "action": "Click",
+        "post_delay": 5000
+    },
+    "Launcher_Repair": {
+        "desc": "游戏文件损坏：「簡易修復」",
+        "recognition": "OCR",
+        "expected": "^簡易修復$",
+        "action": "Click",
+        "post_delay": 5000
+    },
+    "Launcher_Notice": {
+        "desc": "公告弹窗：「確認しました」（不点「…ランチャーを終了します」）",
+        "recognition": "OCR",
+        "expected": "^確認しました$",
+        "action": "Click",
+        "post_delay": 2000
+    },
+    "Launcher_Busy": {
+        "desc": "正在下载 / 安装 / 校验：什么都不做，等下一轮",
+        "recognition": "OCR",
+        "expected": "ダウンロード中|インストール中|確認中|検証中|取得中|アップデート中|ダウンロード速度"
     }
 }

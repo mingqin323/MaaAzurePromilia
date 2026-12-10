@@ -4,6 +4,7 @@ from cooking import CookDaily, MillDaily
 from farm import AddSeeds, FeedCanteen, SellRising
 from workshop import WorkshopDaily
 from dungeon import EquipDungeons
+from close_game import CloseGame
 
 CUSTOM_ACTIONS = {
     "MillDaily": MillDaily,
@@ -13,6 +14,7 @@ CUSTOM_ACTIONS = {
     "SellRising": SellRising,
     "WorkshopDaily": WorkshopDaily,
     "EquipDungeons": EquipDungeons,
+    "CloseGame": CloseGame,
 }
 
 CUSTOM_RECOGNITIONS: dict = {}
