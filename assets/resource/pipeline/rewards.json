@@ -1,0 +1,341 @@
+{
+    // 领取奖励：邮件 → 活躍（デイリー / ウィークリー）→ 漫遊記クエスト（デイリー / ウィークリー / 今期）
+    // 入口可以在野外 HUD 或 ESC 菜单
+    "Reward": {
+        "desc": "任务入口",
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Reward_Mail_Open",
+            "[JumpBack]Common_CloseObtain",
+            "[JumpBack]Common_HudOpenMenu"
+        ],
+        "timeout": 60000
+    },
+
+    // ---------- 邮件 ----------
+    "Reward_Mail_Open": {
+        "desc": "ESC 菜单 → 点左上角信封",
+        "recognition": "OCR",
+        "expected": "ヘルプ",
+        "roi": [60, 645, 150, 45],
+        "action": "Click",
+        "target": [174, 63, 28, 28],
+        "post_delay": 2500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Reward_Mail_ClaimAll",
+            "Reward_Mail_Open"
+        ],
+        "timeout": 30000
+    },
+    "Reward_Mail_ClaimAll": {
+        "desc": "メールボックス → 一括受取",
+        "recognition": "OCR",
+        "expected": "一括受取",
+        "roi": [418, 530, 140, 40],
+        "action": "Click",
+        "post_delay": 2500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseObtain",
+            "Reward_Mail_Close"
+        ],
+        "timeout": 30000
+    },
+    "Reward_Mail_Close": {
+        "desc": "关闭メールボックス",
+        "recognition": "OCR",
+        "expected": "メールボックス",
+        "roi": [570, 130, 530, 35],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 2500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Reward_Daily_Open",
+            "[JumpBack]Common_CloseObtain",
+            "Reward_Mail_Close"
+        ],
+        "timeout": 30000
+    },
+
+    // ---------- 活躍（每日 / 每周任务） ----------
+    "Reward_Daily_Open": {
+        "desc": "ESC 菜单 → 右上角「活躍」(F5)",
+        "recognition": "OCR",
+        "expected": "ヘルプ",
+        "roi": [60, 645, 150, 45],
+        "action": "Click",
+        "target": [1096, 26, 28, 28],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Reward_Daily_Claim",
+            "Reward_Daily_Chest",
+            "Reward_Daily_ToWeekly",
+            "Reward_Daily_Open"
+        ],
+        "timeout": 30000
+    },
+    "Reward_Daily_Claim": {
+        "max_hit": 20,
+        "desc": "デイリー：领取已完成任务",
+        "recognition": "OCR",
+        "expected": "^受け取る$",
+        "roi": [1060, 110, 120, 490],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseObtain",
+            "Reward_Daily_Claim",
+            "Reward_Daily_Chest",
+            "Reward_Daily_ToWeekly"
+        ]
+    },
+    "Reward_Daily_Chest": {
+        "max_hit": 20,
+        "desc": "デイリー：活跃度宝箱右上角有红点 → 点宝箱",
+        "recognition": "ColorMatch",
+        "roi": [480, 628, 660, 30],
+        "lower": [190, 20, 20],
+        "upper": [255, 110, 110],
+        "count": 12,
+        "connected": true,
+        "action": "Click",
+        "target_offset": [-22, 10, 0, 0],
+        "post_delay": 2000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseObtain",
+            "Reward_Daily_Chest",
+            "Reward_Daily_ToWeekly"
+        ]
+    },
+    "Reward_Daily_ToWeekly": {
+        "desc": "切到ウィークリー",
+        "recognition": "OCR",
+        "expected": "ウィークリー",
+        "roi": [650, 15, 170, 35],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Reward_Weekly_Claim",
+            "Reward_Weekly_Chest",
+            "Reward_Weekly_Close"
+        ]
+    },
+    "Reward_Weekly_Claim": {
+        "max_hit": 20,
+        "desc": "ウィークリー：领取已完成任务",
+        "recognition": "OCR",
+        "expected": "^受け取る$",
+        "roi": [1060, 110, 120, 490],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseObtain",
+            "Reward_Weekly_Claim",
+            "Reward_Weekly_Chest",
+            "Reward_Weekly_Close"
+        ]
+    },
+    "Reward_Weekly_Chest": {
+        "max_hit": 20,
+        "desc": "ウィークリー：宝箱红点",
+        "recognition": "ColorMatch",
+        "roi": [480, 628, 660, 30],
+        "lower": [190, 20, 20],
+        "upper": [255, 110, 110],
+        "count": 12,
+        "connected": true,
+        "action": "Click",
+        "target_offset": [-22, 10, 0, 0],
+        "post_delay": 2000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseObtain",
+            "Reward_Weekly_Chest",
+            "Reward_Weekly_Close"
+        ]
+    },
+    "Reward_Weekly_Close": {
+        "desc": "关闭活躍界面",
+        "recognition": "OCR",
+        "expected": "ウィークリー",
+        "roi": [650, 15, 170, 35],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Reward_Pass_Open",
+            "Reward_Weekly_Close"
+        ],
+        "timeout": 30000
+    },
+
+    // ---------- 漫遊記（通行证）任务 ----------
+    "Reward_Pass_Open": {
+        "desc": "ESC 菜单 → 右上角「漫遊記」(F2)",
+        "recognition": "OCR",
+        "expected": "ヘルプ",
+        "roi": [60, 645, 150, 45],
+        "action": "Click",
+        "target": [1011, 26, 28, 28],
+        "post_delay": 3500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Reward_Pass_QuestTab",
+            "Reward_Pass_Open"
+        ],
+        "timeout": 30000
+    },
+    "Reward_Pass_QuestTab": {
+        "desc": "プロミリア漫遊記 → 底部「クエスト」",
+        "recognition": "OCR",
+        "expected": "漫遊記",
+        "roi": [40, 15, 200, 35],
+        "action": "Click",
+        "target": [700, 683, 110, 28],
+        "post_delay": 2000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Reward_Pass_DailyClaim",
+            "[JumpBack]Reward_Pass_DSwipe",
+            "Reward_Pass_ToWeekly"
+        ]
+    },
+    "Reward_Pass_DailyClaim": {
+        "max_hit": 20,
+        "desc": "デイリークエスト：「受取」",
+        "recognition": "OCR",
+        "expected": "^受取$",
+        "roi": [180, 560, 440, 30],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseObtain",
+            "Reward_Pass_DailyClaim",
+            "[JumpBack]Reward_Pass_DSwipe",
+            "Reward_Pass_ToWeekly"
+        ]
+    },
+    "Reward_Pass_ToWeekly": {
+        "desc": "切到ウィークリークエスト",
+        "recognition": "OCR",
+        "expected": "ウィークリー",
+        "roi": [60, 470, 120, 30],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Reward_Pass_WeeklyClaim",
+            "[JumpBack]Reward_Pass_WSwipe",
+            "Reward_Pass_ToSeason"
+        ]
+    },
+    "Reward_Pass_WeeklyClaim": {
+        "max_hit": 20,
+        "desc": "ウィークリークエスト：「受取」",
+        "recognition": "OCR",
+        "expected": "^受取$",
+        "roi": [180, 560, 440, 30],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseObtain",
+            "Reward_Pass_WeeklyClaim",
+            "[JumpBack]Reward_Pass_WSwipe",
+            "Reward_Pass_ToSeason"
+        ]
+    },
+    "Reward_Pass_ToSeason": {
+        "desc": "切到今期のクエスト",
+        "recognition": "OCR",
+        "expected": "今期",
+        "roi": [60, 540, 120, 30],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Reward_Pass_SeasonClaim",
+            "[JumpBack]Reward_Pass_SSwipe",
+            "Reward_Pass_Close"
+        ]
+    },
+    "Reward_Pass_SeasonClaim": {
+        "max_hit": 20,
+        "desc": "今期のクエスト：「受取」",
+        "recognition": "OCR",
+        "expected": "^受取$",
+        "roi": [180, 560, 440, 30],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseObtain",
+            "Reward_Pass_SeasonClaim",
+            "[JumpBack]Reward_Pass_SSwipe",
+            "Reward_Pass_Close"
+        ]
+    },
+    // 卡片横向排列，第 4 张被右边缘截断（「受取済み」会只露出「受取」），
+    // 所以领取只看前 3 张，领完向左滑再看；每个标签最多滑 3 次
+    "Reward_Pass_DSwipe": {
+        "max_hit": 3,
+        "desc": "デイリークエスト：卡片向左滑",
+        "action": "Swipe",
+        "begin": [600, 470, 10, 10],
+        "end": [250, 470, 10, 10],
+        "duration": 600,
+        "post_delay": 1500
+    },
+    "Reward_Pass_WSwipe": {
+        "max_hit": 3,
+        "desc": "ウィークリークエスト：卡片向左滑",
+        "action": "Swipe",
+        "begin": [600, 470, 10, 10],
+        "end": [250, 470, 10, 10],
+        "duration": 600,
+        "post_delay": 1500
+    },
+    "Reward_Pass_SSwipe": {
+        "max_hit": 3,
+        "desc": "今期のクエスト：卡片向左滑",
+        "action": "Swipe",
+        "begin": [600, 470, 10, 10],
+        "end": [250, 470, 10, 10],
+        "duration": 600,
+        "post_delay": 1500
+    },
+    "Reward_Pass_Close": {
+        "desc": "关闭漫遊記",
+        "recognition": "OCR",
+        "expected": "漫遊記",
+        "roi": [40, 15, 200, 35],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Reward_Done",
+            "Reward_Pass_Close"
+        ],
+        "timeout": 30000
+    },
+    "Reward_Done": {
+        "desc": "回到 ESC 菜单后收尾回野外",
+        "recognition": "OCR",
+        "expected": "ヘルプ",
+        "roi": [60, 645, 150, 45],
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Common_BackToHud"
+        ]
+    }
+}

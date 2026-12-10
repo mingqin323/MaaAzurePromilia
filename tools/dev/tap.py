@@ -29,6 +29,9 @@ def main() -> int:
     p.add_argument("--to", type=int, nargs=2, metavar=("X2", "Y2"), help="滑动终点")
     p.add_argument("--duration", type=int, default=500, help="滑动时长 ms")
     p.add_argument("--hold", type=int, default=0, help="长按 ms 后再拖动（配合 --to）")
+    p.add_argument("--key", type=int, help="先按一个虚拟键码（如 27=ESC），用 --keyboard 指定方式")
+    p.add_argument("--mouse", default="PostMessageWithCursorPos", help="鼠标方式，如 Seize（前台）")
+    p.add_argument("--keyboard", default="Seize", help="键盘方式（游戏只认前台 Seize）")
     p.add_argument("--wait", type=float, default=2.0)
     p.add_argument("--out", default="debug/tap.png")
     p.add_argument("--title", default=r"^AzurPromiliaJP$")
@@ -42,10 +45,14 @@ def main() -> int:
         return 1
 
     ctrl = Win32Controller(w.hwnd, screencap_method=Screencap.PrintWindow,
-                           mouse_method=Input.PostMessageWithCursorPos,
-                           keyboard_method=Input.PostMessageWithCursorPos)
+                           mouse_method=getattr(Input, a.mouse),
+                           keyboard_method=getattr(Input, a.keyboard))
     ctrl.post_connection().wait()
     ctrl.post_screencap().wait()  # 先截一次，确定缩放比例
+
+    if a.key is not None:
+        ctrl.post_click_key(a.key).wait()
+        time.sleep(a.wait)
 
     if a.x is not None and a.y is not None:
         if a.to and a.hold:

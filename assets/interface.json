@@ -20,8 +20,10 @@
                 // 截图及控制方式
                 // 文档: https://maafw.xyz/docs/2.4-ControlMethods
                 "screencap": "PrintWindow",
-                "mouse": "PostMessageWithCursorPos",
-                "keyboard": "PostMessageWithCursorPos"
+                // 游戏只接受前台输入：后台 PostMessage 发的按键无效，食堂卡片等控件也需要真实悬停
+                // 所以运行期间游戏会被切到前台，鼠标会被接管
+                "mouse": "Seize",
+                "keyboard": "Seize"
             }
         }
     ],
@@ -47,6 +49,11 @@
         {
             "name": "启动游戏",
             "entry": "StartUp"
+        },
+        {
+            "name": "领取奖励",
+            "entry": "Reward",
+            "description": "邮件一括受取、活躍（デイリー/ウィークリー）任务与宝箱、漫遊記クエスト"
         }
     ],
     "option": {}

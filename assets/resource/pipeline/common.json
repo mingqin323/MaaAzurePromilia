@@ -1,0 +1,65 @@
+{
+    // 通用节点：一般以 [JumpBack] 方式挂在其它节点的 next 里，处理完回到原来的 next 列表
+    // 注意：野外 HUD 下鼠标点击 = 攻击，打开菜单只能按 ESC（键盘需前台 Seize）
+    "Common_Reconnect": {
+        "desc": "断线弹窗「再接続 / 接続が切れました。再試行しますか？」→ 点「確認」",
+        "recognition": "OCR",
+        "expected": "接続が切れました",
+        "roi": [430, 340, 420, 35],
+        "action": "Click",
+        "target": [745, 425, 170, 30],
+        "post_delay": 5000
+    },
+    "Common_CloseObtain": {
+        "desc": "关闭「獲得」奖励弹窗：点下方空白处",
+        "recognition": "OCR",
+        "expected": "タップして閉じる",
+        "roi": [380, 515, 520, 50],
+        "action": "Click",
+        "target": [560, 620, 160, 40],
+        "post_delay": 1200
+    },
+    "Common_CloseItemsPopup": {
+        "desc": "关闭「獲得アイテム」弹窗（农园篮子等）：点右上角 X",
+        "recognition": "OCR",
+        "expected": "獲得アイテム",
+        "roi": [540, 220, 200, 30],
+        "action": "Click",
+        "target": [1222, 162, 30, 30],
+        "post_delay": 1500
+    },
+    "Common_HudOpenMenu": {
+        "desc": "野外 HUD（左下「Enter」）→ 按 ESC 打开菜单（菜单是单独场景，会有加载）",
+        "recognition": "OCR",
+        "expected": "^Enter$",
+        "roi": [10, 678, 80, 28],
+        "action": "ClickKey",
+        "key": 27,
+        "post_delay": 4000
+    },
+    "Common_MenuToHud": {
+        "desc": "ESC 菜单（底部「ヘルプ」）→ 点右上角 X 回到野外",
+        "recognition": "OCR",
+        "expected": "ヘルプ",
+        "roi": [60, 645, 150, 45],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 3000
+    },
+    "Common_AtHud": {
+        "desc": "已在野外 HUD",
+        "recognition": "OCR",
+        "expected": "^Enter$",
+        "roi": [10, 678, 80, 28]
+    },
+    "Common_BackToHud": {
+        "desc": "从 ESC 菜单回到野外 HUD，作为任务收尾",
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Common_AtHud",
+            "[JumpBack]Common_CloseObtain",
+            "[JumpBack]Common_MenuToHud"
+        ],
+        "timeout": 60000
+    }
+}

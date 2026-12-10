@@ -4,6 +4,7 @@
     "StartUp": {
         "desc": "任务入口：在标题、加载、ESC 菜单之间循环，直到回到野外 HUD",
         "next": [
+            "[JumpBack]Common_Reconnect",
             "StartUp_MainHud",
             "StartUp_Notice",
             "StartUp_EscMenu",
@@ -20,6 +21,7 @@
         "target": [1230, 15, 30, 30],
         "post_delay": 1500,
         "next": [
+            "[JumpBack]Common_Reconnect",
             "StartUp_MainHud",
             "StartUp_Notice",
             "StartUp_EscMenu",
@@ -42,6 +44,7 @@
         "target": [1230, 15, 30, 30],
         "post_delay": 1500,
         "next": [
+            "[JumpBack]Common_Reconnect",
             "StartUp_MainHud",
             "StartUp_Notice",
             "StartUp_EscMenu",
@@ -57,6 +60,7 @@
         "action": "Click",
         "post_delay": 3000,
         "next": [
+            "[JumpBack]Common_Reconnect",
             "StartUp_MainHud",
             "StartUp_Notice",
             "StartUp_EscMenu",
