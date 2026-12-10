@@ -65,12 +65,14 @@ class Game:
         return self.context.tasker.stopping
 
     # ---------- OCR ----------
-    def ocr(self, roi: list[int], image: np.ndarray | None = None, expected: str = ".*") -> list[Text]:
+    def ocr(self, roi: list[int], image: np.ndarray | None = None, expected: str = ".*",
+            only_rec: bool = False) -> list[Text]:
+        """only_rec=True 跳过文字检测、把整个 roi 当作一行识别（检测漏掉小字时用）。"""
         img = self.shot() if image is None else image
         detail = self.context.run_recognition(
             OCR_NODE,
             img,
-            {OCR_NODE: {"recognition": "OCR", "roi": roi, "expected": expected}},
+            {OCR_NODE: {"recognition": "OCR", "roi": roi, "expected": expected, "only_rec": only_rec}},
         )
         if detail is None or not detail.hit:
             return []

@@ -1,9 +1,10 @@
 {
     // 烹饪：ESC 菜单 → 農園本部 → 领篮子（各一次）→ 設備管理（一括受け取り）
-    //   → NO.17 製粉所：MillDaily（除塩 / 金麦粉外能做的都做一批，做不了的记下缺的作物）
+    //   → NO.17 製粉所：MillDaily（除塩外能做的都做一批，做不了的记下缺的作物）
     //   → 等製粉所做完 → 再「一括受け取り」→ NO.29 調理場
-    //   → CookDaily：金色 70% / 兜底 / 蓝色
-    //   → 畑小屋・種の管理（补种缺的作物）→ キボの食堂（投喂非金色食物）→ 回野外
+    //   → CookDaily：加星金色能做多少做多少 → 加星非金色（饱食度）料理
+    //   → 畑小屋・種の管理（补种缺的作物）→ キボの食堂（投喂非金色食物）
+    //   → 商品の売却（卖掉带涨价标记的金色料理）→ 回野外
     "Cook": {
         "desc": "任务入口（野外 HUD、ESC 菜单或已在農園本部 / 設備管理 / 製粉所 / 調理場）",
         "next": [
@@ -191,14 +192,14 @@
         "timeout": 20000
     },
     "Cook_InMill": {
-        "desc": "已进入製粉所 → 除塩 / 金麦粉外能做的都做一批；缺作物的记下来",
+        "desc": "已进入製粉所 → 除塩外能做的都做一批；缺作物的记下来",
         "recognition": "OCR",
         "expected": "^製粉所$",
         "roi": [60, 112, 100, 30],
         "action": "Custom",
         "custom_action": "MillDaily",
         "custom_action_param": {
-            "skip": ["塩", "金麦粉"],
+            "skip": ["塩"],
             "per_item": 50,
             "max_wait": 300,
             "dry_run": false
@@ -310,17 +311,16 @@
         "timeout": 20000
     },
     "Cook_InKitchen": {
-        "desc": "已进入調理場 → 按规则排产：金色 70% / 兜底 / 蓝色",
+        "desc": "已进入調理場 → 先做加星金色料理（能做多少做多少），再做加星的非金色（饱食度）料理",
         "recognition": "OCR",
         "expected": "^調理場$",
         "roi": [60, 112, 100, 30],
         "action": "Custom",
         "custom_action": "CookDaily",
         "custom_action_param": {
-            "gold_ratio": 0.7,
+            "gold_ratio": 1.0,
             "batch_max": 50,
-            "fallback": "クロディ",
-            "keep_slots_for_blue": 1,
+            "keep_slots_for_satiety": 1,
             "dry_run": false
         },
         "next": [
@@ -478,8 +478,55 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
-            "Cook_ExitFarm",
+            "Cook_OpenSell",
             "Cook_CloseCanteen"
+        ],
+        "timeout": 30000
+    },
+
+    // ---------- 出售 ----------
+    "Cook_OpenSell": {
+        "desc": "農園本部 → 左侧「商品の売却」",
+        "recognition": "OCR",
+        "expected": "商品の売却",
+        "roi": [140, 555, 140, 32],
+        "action": "Click",
+        "target": [85, 545, 60, 50],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_SellGold",
+            "Cook_OpenSell"
+        ],
+        "timeout": 30000
+    },
+    "Cook_SellGold": {
+        "desc": "商品の売却：出售带「↑xx%」涨价标记的金色料理（全部）",
+        "recognition": "OCR",
+        "expected": "^商品の売却$",
+        "roi": [55, 18, 130, 28],
+        "action": "Custom",
+        "custom_action": "SellGold",
+        "custom_action_param": {
+            "dry_run": false
+        },
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_CloseSell"
+        ]
+    },
+    "Cook_CloseSell": {
+        "desc": "关闭商品の売却回到農園本部",
+        "recognition": "OCR",
+        "expected": "^商品の売却$",
+        "roi": [55, 18, 130, 28],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_ExitFarm",
+            "Cook_CloseSell"
         ],
         "timeout": 30000
     },

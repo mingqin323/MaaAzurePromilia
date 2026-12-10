@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 
 import numpy as np
@@ -213,6 +214,109 @@ class AddSeeds(CustomAction):
         missing = [c for c in crops if not any(c in s for s in stored)]
         if missing and not dry:
             log(f"物品栏里没有这些作物的种子: {missing}")
+        return True
+
+
+class SellGold(CustomAction):
+    """商品の売却：只卖右下角带「↑xx%」涨价标记的金色料理（全部数量）。
+
+    1. 筛选只留「料理」+「金色」（筛选状态会被游戏记住，按标签底色判断勾选与否再点）；
+    2. 打开「上昇率順に並べ替え」，带标记的排在最前；
+    3. 「最大モード」下逐张点带标记的卡片放进出售栏，点「売却」并确认。
+    custom_action_param: {"dry_run": false}"""
+
+    FILTER_BTN = (451, 605)
+    FILTER_ROI = [300, 230, 690, 265]   # 只看完整显示的标签（上下边缘的会被渐隐，底色判断不准）
+    KEEP = ("料理", "金色")
+    SORT_ON = (787, 609)
+    CARD_X = [(437, 650), (657, 870)]
+    CARD_TOP = [176, 261, 346, 431]
+    CARD_H = 77
+    SELL_BTN = (1055, 583)
+    INCOME_ROI = [1150, 120, 60, 40]
+
+    @staticmethod
+    def pill_checked(image, t) -> bool:
+        """勾选的标签是深色底，未勾选是白底（取文字右侧的标签底色）。"""
+        x = t.x + t.w + 15
+        _, _, v = Game.hsv_at(image, x, t.cy - 3, x + 10, t.cy + 3)
+        return v < 0.5
+
+    def set_filter(self, g: Game) -> bool:
+        g.click(*self.FILTER_BTN, wait=1.5)
+        if not g.wait_text("フィルター", [190, 170, 120, 28], timeout=5):
+            log("筛选窗口没打开")
+            return False
+        seen: set[str] = set()
+        for _ in range(3):   # 列表分两屏
+            image = g.shot()
+            for t in g.ocr(self.FILTER_ROI, image):
+                label = re.sub(r"^[\W_]+", "", t.text.strip())   # 去掉标签前的装饰符号「+.」
+                if len(label) < 2 or label in seen or label.startswith("種類") or "レアリティ" in label:
+                    continue
+                seen.add(label)
+                want = label in self.KEEP
+                if self.pill_checked(image, t) != want:
+                    g.click(616 if t.cx < 640 else 951, t.cy, wait=0.4)   # 标签右端的勾选框
+            g.swipe(640, 480, 640, 300, 600, wait=1.0)
+        log(f"筛选：只留 {self.KEEP}（看到的标签 {sorted(seen)}）")
+        g.click(957, 583, wait=2.0)   # 確認
+        return True
+
+    def ensure_sort(self, g: Game) -> None:
+        image = g.shot()
+        _, _, v_on = Game.hsv_at(image, 779, 606, 795, 612)
+        _, _, v_off = Game.hsv_at(image, 830, 606, 850, 612)
+        if v_on <= v_off:   # 选中的那一半是白底：「ON」比「閉じる」亮表示已开启
+            g.click(*self.SORT_ON, wait=1.5)
+            log("打开「上昇率順に並べ替え」")
+
+    @staticmethod
+    def has_badge(image, x0: int, x1: int, top: int) -> bool:
+        """卡片右下角的青绿色圆形涨价标记。绿色底的卡片（绿色稀有度）也会被误判，
+        所以必须先把筛选设成只看金色。"""
+        reg = image[top + 35:top + 77, x1 - 48:x1 - 2, ::-1].astype(float) / 255   # BGR → RGB
+        mx, mn = reg.max(axis=2), reg.min(axis=2)
+        s = (mx - mn) / np.maximum(mx, 1e-6)
+        green = (reg[:, :, 1] > reg[:, :, 0] + 0.08) & (reg[:, :, 1] >= reg[:, :, 2] - 0.02) \
+            & (s > 0.3) & (mx > 0.35)
+        return int(green.sum()) > 250
+
+    def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
+        param = json.loads(argv.custom_action_param or "{}") or {}
+        dry = bool(param.get("dry_run", False))
+        g = Game(context)
+        if not self.set_filter(g):
+            return True
+        self.ensure_sort(g)
+        image = g.shot()
+        picked = []
+        for top in self.CARD_TOP:
+            for x0, x1 in self.CARD_X:
+                name = "".join(t.text for t in g.ocr([x0 + 5, top + 5, x1 - x0 - 60, 24], image))
+                if not name:
+                    continue
+                if not self.has_badge(image, x0, x1, top):
+                    continue
+                picked.append(name)
+                if not dry:
+                    g.click((x0 + x1) // 2 - 40, top + 45, wait=0.8)   # 最大モード：整组放进出售栏
+        if not picked:
+            log("没有带涨价标记的金色料理，不出售")
+            return True
+        if dry:
+            log(f"[dry_run] 会出售: {picked}")
+            return True
+        log(f"放进出售栏: {picked}")
+        g.click(*self.SELL_BTN, wait=2.0)
+        # 可能弹出确认框
+        ok = g.find_text(r"^(確認|売却する|はい|OK)$", [300, 380, 700, 240])
+        if ok:
+            g.click(ok.cx, ok.cy, wait=2.0)
+        for _ in range(3):
+            if g.find_text("タップして閉じる|獲得", [400, 150, 480, 500]):
+                g.click(640, 650, wait=1.5)
+        log(f"出售完成: {picked}")
         return True
 
 

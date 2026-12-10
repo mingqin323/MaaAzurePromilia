@@ -2,7 +2,7 @@
 
 规则（来自用户）：
 - 带「★リスト内」的料理才做；金色料理拿去卖，蓝色料理喂奇波
-- 金色优先做右上角带绿色上升箭头的；每道金色料理用其可做数量的 gold_ratio（默认 70%）
+- 金色优先做右上角带绿色上升箭头的；能做多少做多少（gold_ratio 默认 1.0）
 - 剩下的材料做蓝色料理（每道做到能做的最大值）
 - 金色料理都做不了时，改做兜底料理（默认クロディキャンディ）
 - 单批最多 50 份；调理场有 4 个排队槽
@@ -31,6 +31,7 @@ TAB_ALL = (468, 130)
 BADGE_TEMPLATE = "cook/star_badge.png"
 RECIPE_NAME_ROI = [840, 135, 170, 25]
 INGREDIENT_ROI = [828, 200, 300, 180]   # 食材最多 4 个，分布在成品图左侧和下方
+FIRST_COUNT_ROI = [836, 258, 60, 22]    # 第一个食材（成品图左侧）下方的数量
 QTY_ROI = [900, 530, 160, 26]
 QTY_MIN, QTY_MINUS = (850, 543), (877, 543)
 QTY_PLUS, QTY_MAX = (1079, 543), (1106, 543)
@@ -247,7 +248,11 @@ class Kitchen:
         image = self.g.shot()
         out = []
         self.red_texts = []
-        for t in self.g.ocr(INGREDIENT_ROI, image):
+        texts = self.g.ocr(INGREDIENT_ROI, image)
+        if not any(re.search(r"\d", t.text) for t in texts):
+            # 很短的「3/3」这类小字，文字检测会漏掉：直接识别第一个食材的数量位置
+            texts = self.g.ocr(FIRST_COUNT_ROI, image, only_rec=True)
+        for t in texts:
             if not re.search(r"\d", t.text) or re.search(r"[^\dKkMm./ ]", t.text):
                 continue  # 只要纯数量文本
             red = Game.count_color(image, [t.x, t.y, t.w, t.h], (0, 15), 0.45, 0.45) \
@@ -334,9 +339,11 @@ class Kitchen:
         """返回 (可做数量, 食材)；读取失败时可做数量为 -1（不能当成缺料）。
         有任何红字（不足）的食材 → 0；数量解析不出来时退而读 MAX（单批上限 50）。"""
         if not self.set_qty(1):
+            log("possible: 数量没能设成 1")
             return -1, []
         ing = self.read_ingredients()
         if not ing:
+            log(f"possible: 没读到食材数量（OCR: {[t.text for t in self.g.ocr(INGREDIENT_ROI)]}）")
             return -1, []
         if any(red for _, _, red in ing):
             return 0, ing
@@ -400,7 +407,7 @@ class MillDaily(CustomAction):
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
         param = json.loads(argv.custom_action_param or "{}") or {}
-        skip = [norm(s) for s in param.get("skip", ["塩", "金麦粉"])]
+        skip = [norm(s) for s in param.get("skip", ["塩"])]
         per_item = int(param.get("per_item", 50))
         max_wait = int(param.get("max_wait", 300))
         k = Kitchen(Game(context))
@@ -415,9 +422,17 @@ class MillDaily(CustomAction):
 
         crops: list[str] = []
         wait_s = 0
-        for t in cards:
+        done: set[str] = set()
+        for _ in range(len(cards) + 3):
             if k.g.stopping():
                 break
+            # 开始生产后卡片会重新排序（能做的排前面），所以每次都重新识别、按名字跳过已处理的
+            fresh = [c for c in k.g.ocr(MILL_GRID_ROI) if KANA_KANJI.search(c.text) and c.h >= 12]
+            fresh.sort(key=lambda c: (c.cy // 40, c.cx))
+            t = next((c for c in fresh if c.text not in done), None)
+            if t is None:
+                break
+            done.add(t.text)
             k.g.click(t.cx, t.cy, wait=1.3)
             name = k.panel_name()
             short = k.crop_name(name)
@@ -461,10 +476,9 @@ class MillDaily(CustomAction):
 
 class CookDaily(CustomAction):
     """custom_action_param:
-    {"gold_ratio": 0.7, "batch_max": 50, "fallback": "クロディ",
-     "keep_slots_for_blue": 1, "dry_run": false}
+    {"gold_ratio": 1.0, "batch_max": 50, "keep_slots_for_satiety": 1, "dry_run": false}
 
-    按规则排产金色（70%）/ 兜底 / 蓝色料理。调用前提：已在調理場界面。
+    先做加星金色料理（能做多少做多少），再做加星的非金色（饱食度）料理。调用前提：已在調理場界面。
     """
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
@@ -486,11 +500,12 @@ class CookDaily(CustomAction):
 
     # ---------- cook ----------
     def cook(self, k: Kitchen, dishes: list[Dish], golds: list[Dish], param: dict, batch_max: int) -> bool:
-        ratio = float(param.get("gold_ratio", 0.7))
-        fallback = str(param.get("fallback", "クロディ"))
-        keep_for_blue = int(param.get("keep_slots_for_blue", 1))
-        blues = [d for d in dishes if d.rarity == "blue"]
-        keep = keep_for_blue if blues else 0
+        """先做加星金色料理（能做多少做多少），再用剩下的排队槽做加星的非金色（饱食度）料理。"""
+        ratio = float(param.get("gold_ratio", 1.0))
+        # 有能做的饱食度料理时，给它们留 keep 个排队槽
+        others = [d for d in dishes if d.rarity in ("blue", "green", "purple")]
+        others.sort(key=lambda d: ("blue", "green", "purple").index(d.rarity))
+        keep = int(param.get("keep_slots_for_satiety", 1)) if any(d.possible > 0 for d in others) else 0
 
         for d in golds:
             if d.possible == 0:
@@ -503,28 +518,21 @@ class CookDaily(CustomAction):
                 log(f"读不出 {d.name} 的可做数量，停止本次烹饪")
                 return False
             target = max(1, math.floor(can * ratio)) if can else 0
-            log(f"{d.name}: 可做 {can}，按 {ratio:.0%} 做 {target}")
+            log(f"{d.name}: 可做 {can}，做 {target}")
             if target and k.produce(target, batch_max, keep) == 0 and k.free_slots() > keep:
                 log(f"{d.name} 排产失败（不是缺料），为避免做错料理，停止本次烹饪")
                 return False
 
-        # 只有所有金色料理都确实缺料（可做数量为 0）时才做兜底料理
-        if golds and all(d.possible == 0 for d in golds):
-            fb = next((d for d in dishes if fallback in d.name), None)
-            log(f"金色料理都做不了，做兜底料理 {fb.name if fb else fallback}")
-            if fb and k.select(fb):
-                can, _ = k.possible()
-                if can > 0:
-                    k.produce(can, batch_max, keep)
-
-        for d in blues:
+        for d in others:
+            if d.possible == 0:
+                continue
             if k.free_slots() == 0:
-                log("排队槽已满，蓝色料理留到下次")
+                log("排队槽已满，剩下的饱食度料理留到下次")
                 break
             if not k.select(d):
                 continue
             can, _ = k.possible()
-            log(f"{d.name}: 可做 {can}")
+            log(f"{d.name} [{d.rarity}]: 可做 {can}")
             if can > 0:
                 k.produce(can, batch_max, 0)
 
