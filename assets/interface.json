@@ -37,11 +37,9 @@
         "exec": "launch_game.bat"
     },
     // 自定义动作（烹饪 / 製粉所 / 补种 / 食堂投喂）由 Python agent 提供
+    // 经 agent/run_agent.bat 自动查找 Python（按用户安装的 Python 往往不在 PATH 上，只有 py 启动器在）
     "agent": {
-        "child_exec": "python",
-        "child_args": [
-            "./agent/main.py"
-        ]
+        "child_exec": "./agent/run_agent.bat"
     },
     "resource": [
         {
