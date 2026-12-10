@@ -2,6 +2,7 @@
     // 启动游戏 → 主界面（野外 HUD）
     // 游戏进程由 pretask（agent/launch_game.py）负责启动，这里只处理游戏窗口内的流程
     "StartUp": {
+        "on_error": ["StartUp_Recover"],
         "desc": "任务入口：在标题、加载、ESC 菜单之间循环，直到回到野外 HUD",
         "next": [
             "[JumpBack]Common_Reconnect",
@@ -13,6 +14,7 @@
         "timeout": 300000
     },
     "StartUp_Notice": {
+        "on_error": ["StartUp_Recover"],
         "desc": "登录公告（イベント/システム/ゲームのお知らせ）：点右上角 X 关闭",
         "recognition": "OCR",
         "expected": "のお知らせ",
@@ -30,12 +32,14 @@
         "timeout": 300000
     },
     "StartUp_MainHud": {
+        "on_error": ["StartUp_Recover"],
         "desc": "野外 HUD：左下角聊天键提示「Enter」（农园、野外都有，ESC 菜单里没有）",
         "recognition": "OCR",
         "expected": "^Enter$",
         "roi": [10, 678, 80, 28]
     },
     "StartUp_EscMenu": {
+        "on_error": ["StartUp_Recover"],
         "desc": "ESC 菜单：底部有「ヘルプ」，点右上角 X 关闭（PostMessage 发 ESC 键游戏收不到）",
         "recognition": "OCR",
         "expected": "ヘルプ",
@@ -53,6 +57,7 @@
         "timeout": 300000
     },
     "StartUp_Title": {
+        "on_error": ["StartUp_Recover"],
         "desc": "标题画面：点击「旅を始める」",
         "recognition": "OCR",
         "expected": "旅を始める",
@@ -67,5 +72,16 @@
             "StartUp_Title"
         ],
         "timeout": 300000
+    },
+
+    // ---------- 异常恢复 ----------
+    "StartUp_Recover": {
+        "desc": "任意一步超时 / 失败（常见原因：网络波动被甩回野外）→ 等几秒后从任务入口重新开始，最多 3 次",
+        "max_hit": 3,
+        "pre_delay": 5000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "StartUp"
+        ]
     }
 }

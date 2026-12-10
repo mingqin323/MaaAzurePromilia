@@ -267,7 +267,12 @@ class Kitchen:
     def open_source(self, t) -> tuple[str, list]:
         """点食材图标 → 素材选择弹窗 → 放大镜 → 详情弹窗。返回（食材名, 来源文字列表）。"""
         self.g.click(t.cx, t.y - 30, wait=1.5)
+        # 没有品质之分的材料（如工作工房的インゴット）会直接弹出详情窗口
+        if self.g.wait_text("所持", [255, 222, 70, 22], timeout=2):
+            title = "".join(x.text for x in self.g.ocr([545, 240, 440, 34]))
+            return norm(title), self.g.ocr([545, 375, 440, 100])
         if not self.g.wait_text("使用する素材", [255, 185, 320, 32], timeout=5):
+            log("点材料图标后既没有素材选择窗口，也没有详情窗口")
             return "", []
         name = next((x for x in self.g.ocr([400, 340, 340, 36]) if "の" in x.text or len(x.text) >= 3), None)
         if name is None:

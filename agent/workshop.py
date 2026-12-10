@@ -97,6 +97,8 @@ class WorkshopDaily(CustomAction):
             for t in list(k.red_texts):
                 item, sources = k.open_source(t)
                 if not item or item in tried:
+                    if not item:
+                        log(f"{d.name}: 读不出缺的材料，跳过")
                     k.close_source_popups()
                     continue
                 tried.add(item)

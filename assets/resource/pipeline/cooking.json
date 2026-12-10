@@ -6,6 +6,7 @@
     //   → 畑小屋・種の管理（补种缺的作物）→ キボの食堂（投喂非金色食物）
     //   → 商品の売却（卖掉带涨价标记的金色料理）→ 回野外
     "Cook": {
+        "on_error": ["Cook_Recover"],
         "desc": "任务入口（野外 HUD、ESC 菜单或已在農園本部 / 設備管理 / 製粉所 / 調理場）",
         "next": [
             "[JumpBack]Common_Reconnect",
@@ -29,6 +30,7 @@
         "timeout": 60000
     },
     "Cook_OpenFarm": {
+        "on_error": ["Cook_Recover"],
         "desc": "ESC 菜单 → 底部「農園本部」",
         "recognition": "OCR",
         "expected": "ヘルプ",
@@ -48,6 +50,7 @@
         "timeout": 30000
     },
     "Cook_Basket1": {
+        "on_error": ["Cook_Recover"],
         "desc": "農園本部：設備管理旁的篮子，领一次",
         "max_hit": 1,
         "recognition": "TemplateMatch",
@@ -65,6 +68,7 @@
         ]
     },
     "Cook_Basket2": {
+        "on_error": ["Cook_Recover"],
         "desc": "農園本部：キボ牧場上方的篮子，领一次",
         "max_hit": 1,
         "recognition": "TemplateMatch",
@@ -82,6 +86,7 @@
         ]
     },
     "Cook_OpenFacility": {
+        "on_error": ["Cook_Recover"],
         "desc": "農園本部 → 左侧「設備管理」",
         "recognition": "OCR",
         "expected": "設備管理",
@@ -101,6 +106,7 @@
         "timeout": 30000
     },
     "Cook_CollectAll": {
+        "on_error": ["Cook_Recover"],
         "desc": "設備管理：左下「一括受け取り」领取所有设施产出（清掉挡住设施名字的产出气泡，并空出排队槽）",
         "max_hit": 1,
         "recognition": "OCR",
@@ -122,6 +128,7 @@
 
     // ---------- 製粉所 ----------
     "Cook_ScrollToMill": {
+        "on_error": ["Cook_Recover"],
         "desc": "設備管理：还没看到 NO.17 製粉所就往下滑（小步滑，避免一下滑过头）",
         "max_hit": 8,
         "recognition": "OCR",
@@ -141,6 +148,7 @@
         ]
     },
     "Cook_FindMill": {
+        "on_error": ["Cook_Recover"],
         "desc": "設備管理：找到「製粉所」（NO.17）文字，点它下方的地块",
         "recognition": "OCR",
         "expected": "^製粉所$",
@@ -158,6 +166,7 @@
         "timeout": 20000
     },
     "Cook_FindMillByNo": {
+        "on_error": ["Cook_Recover"],
         "desc": "「製粉所」文字被产出气泡挡住时：用「NO.17」定位",
         "recognition": "OCR",
         "expected": "^N[O0]\\.?17$",
@@ -175,6 +184,7 @@
         "timeout": 20000
     },
     "Cook_FindMillByRight": {
+        "on_error": ["Cook_Recover"],
         "desc": "NO.17 整块被气泡挡住时：用右边「NO.18」定位（左 232）",
         "recognition": "OCR",
         "expected": "^N[O0]\\.?18$",
@@ -192,6 +202,7 @@
         "timeout": 20000
     },
     "Cook_InMill": {
+        "on_error": ["Cook_Recover"],
         "desc": "已进入製粉所 → 除塩外能做的都做一批；缺作物的记下来",
         "recognition": "OCR",
         "expected": "^製粉所$",
@@ -210,6 +221,7 @@
         ]
     },
     "Cook_ExitMill": {
+        "on_error": ["Cook_Recover"],
         "desc": "关闭製粉所",
         "recognition": "OCR",
         "expected": "^製粉所$",
@@ -225,6 +237,7 @@
         "timeout": 30000
     },
     "Cook_MillWait": {
+        "on_error": ["Cook_Recover"],
         "desc": "等製粉所做完（pre_delay 由 MillDaily 覆写；没有生产时为 0）",
         "recognition": "OCR",
         "expected": "設備管理",
@@ -240,6 +253,7 @@
         "timeout": 30000
     },
     "Cook_CollectAfterMill": {
+        "on_error": ["Cook_Recover"],
         "desc": "設備管理：再「一括受け取り」，拿到製粉所做好的食材",
         "max_hit": 1,
         "recognition": "OCR",
@@ -261,6 +275,7 @@
 
     // ---------- 調理場 ----------
     "Cook_ScrollFacility": {
+        "on_error": ["Cook_Recover"],
         "desc": "設備管理：还没看到「調理場」就往下滑",
         "max_hit": 6,
         "recognition": "OCR",
@@ -279,6 +294,7 @@
         ]
     },
     "Cook_FindKitchen": {
+        "on_error": ["Cook_Recover"],
         "desc": "設備管理：找到「調理場」（NO.29）文字，点它下方的地块",
         "recognition": "OCR",
         "expected": "^調理場$",
@@ -295,6 +311,7 @@
         "timeout": 20000
     },
     "Cook_FindKitchenByRight": {
+        "on_error": ["Cook_Recover"],
         "desc": "「調理場」文字常被产出气泡挡住：用右边 NO.30「製革所」定位（左 185、下 40）",
         "recognition": "OCR",
         "expected": "^製革所$",
@@ -311,6 +328,7 @@
         "timeout": 20000
     },
     "Cook_InKitchen": {
+        "on_error": ["Cook_Recover"],
         "desc": "已进入調理場 → 先做加星金色料理（能做多少做多少），再做加星的非金色（饱食度）料理",
         "recognition": "OCR",
         "expected": "^調理場$",
@@ -329,6 +347,7 @@
         ]
     },
     "Cook_ExitKitchen": {
+        "on_error": ["Cook_Recover"],
         "desc": "关闭調理場",
         "recognition": "OCR",
         "expected": "^調理場$",
@@ -344,6 +363,7 @@
         "timeout": 30000
     },
     "Cook_ExitFacility": {
+        "on_error": ["Cook_Recover"],
         "desc": "设備管理 → 右上角返回農園本部",
         "recognition": "OCR",
         "expected": "設備管理",
@@ -361,6 +381,7 @@
 
     // ---------- 补种 ----------
     "Cook_OpenHatake": {
+        "on_error": ["Cook_Recover"],
         "desc": "農園本部 → 底部「畑小屋」",
         "recognition": "OCR",
         "expected": "農園本部",
@@ -376,6 +397,7 @@
         "timeout": 30000
     },
     "Cook_OpenSeeds": {
+        "on_error": ["Cook_Recover"],
         "desc": "畑小屋 → 右下「種の管理」",
         "recognition": "OCR",
         "expected": "^畑小屋$",
@@ -391,6 +413,7 @@
         "timeout": 30000
     },
     "Cook_AddSeeds": {
+        "on_error": ["Cook_Recover"],
         "desc": "種倉庫：缺料作物的种子换到最前面，再把物品栏里的同类种子收进去（crops 由 MillDaily 覆写）",
         "recognition": "OCR",
         "expected": "種倉庫",
@@ -407,6 +430,7 @@
         ]
     },
     "Cook_CloseSeeds": {
+        "on_error": ["Cook_Recover"],
         "desc": "关闭種の管理",
         "recognition": "OCR",
         "expected": "種倉庫",
@@ -422,6 +446,7 @@
         "timeout": 30000
     },
     "Cook_CloseHatake": {
+        "on_error": ["Cook_Recover"],
         "desc": "关闭畑小屋回到農園本部",
         "recognition": "OCR",
         "expected": "^畑小屋$",
@@ -439,6 +464,7 @@
 
     // ---------- 投喂 ----------
     "Cook_OpenCanteen": {
+        "on_error": ["Cook_Recover"],
         "desc": "農園本部 → 底部「キボの食堂」",
         "recognition": "OCR",
         "expected": "農園本部",
@@ -454,6 +480,7 @@
         "timeout": 30000
     },
     "Cook_FeedCanteen": {
+        "on_error": ["Cook_Recover"],
         "desc": "キボの食堂：投喂非金色食物",
         "recognition": "OCR",
         "expected": "キボの食堂",
@@ -469,6 +496,7 @@
         ]
     },
     "Cook_CloseCanteen": {
+        "on_error": ["Cook_Recover"],
         "desc": "关闭キボの食堂",
         "recognition": "OCR",
         "expected": "キボの食堂",
@@ -486,6 +514,7 @@
 
     // ---------- 出售 ----------
     "Cook_OpenSell": {
+        "on_error": ["Cook_Recover"],
         "desc": "農園本部 → 左侧「商品の売却」",
         "recognition": "OCR",
         "expected": "商品の売却",
@@ -501,6 +530,7 @@
         "timeout": 30000
     },
     "Cook_SellGold": {
+        "on_error": ["Cook_Recover"],
         "desc": "商品の売却：出售带「↑xx%」涨价标记的金色料理（全部）",
         "recognition": "OCR",
         "expected": "^商品の売却$",
@@ -518,6 +548,7 @@
         ]
     },
     "Cook_CloseSell": {
+        "on_error": ["Cook_Recover"],
         "desc": "关闭商品の売却回到農園本部",
         "recognition": "OCR",
         "expected": "^商品の売却$",
@@ -535,6 +566,7 @@
 
     // ---------- 收尾 ----------
     "Cook_ExitFarm": {
+        "on_error": ["Cook_Recover"],
         "desc": "農園本部 → X 回到 ESC 菜单",
         "recognition": "OCR",
         "expected": "農園本部",
@@ -550,12 +582,24 @@
         "timeout": 30000
     },
     "Cook_Done": {
+        "on_error": ["Cook_Recover"],
         "desc": "回到 ESC 菜单 → 收尾回野外",
         "recognition": "OCR",
         "expected": "ヘルプ",
         "roi": [60, 645, 150, 45],
         "next": [
             "Common_BackToHud"
+        ]
+    },
+
+    // ---------- 异常恢复 ----------
+    "Cook_Recover": {
+        "desc": "任意一步超时 / 失败（常见原因：网络波动被甩回野外）→ 等几秒后从任务入口重新开始，最多 3 次",
+        "max_hit": 3,
+        "pre_delay": 5000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook"
         ]
     }
 }

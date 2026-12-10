@@ -1,6 +1,7 @@
 {
     // 刷体力：ESC 菜单 → 依頼 → デイリー依頼 →「装備獲得」→ EquipDungeons（各打一半，F1 自动战斗）→ 回野外
     "Dungeon": {
+        "on_error": ["Dungeon_Recover"],
         "desc": "任务入口（野外 HUD、ESC 菜单、依頼或デイリー依頼界面）",
         "next": [
             "[JumpBack]Common_Reconnect",
@@ -13,6 +14,7 @@
         "timeout": 60000
     },
     "DG_OpenIrai": {
+        "on_error": ["Dungeon_Recover"],
         "desc": "ESC 菜单（底部「ヘルプ」）→ 右下「依頼」（文字上叠着花体字，OCR 读不出来，点固定位置）",
         "recognition": "OCR",
         "expected": "ヘルプ",
@@ -28,6 +30,7 @@
         "timeout": 30000
     },
     "DG_OpenDaily": {
+        "on_error": ["Dungeon_Recover"],
         "desc": "依頼 → 「デイリー依頼」卡片",
         "recognition": "OCR",
         "expected": "^依頼$",
@@ -43,6 +46,7 @@
         "timeout": 30000
     },
     "DG_Equip": {
+        "on_error": ["Dungeon_Recover"],
         "desc": "デイリー依頼 →「装備獲得」页刷指定副本",
         "recognition": "OCR",
         "expected": "^デイリー依頼$",
@@ -58,6 +62,17 @@
         "next": [
             "[JumpBack]Common_Reconnect",
             "Common_BackToHud"
+        ]
+    },
+
+    // ---------- 异常恢复 ----------
+    "Dungeon_Recover": {
+        "desc": "任意一步超时 / 失败（常见原因：网络波动被甩回野外）→ 等几秒后从任务入口重新开始，最多 3 次",
+        "max_hit": 3,
+        "pre_delay": 5000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Dungeon"
         ]
     }
 }

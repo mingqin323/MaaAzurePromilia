@@ -5,6 +5,7 @@
     //   → WorkshopDaily(craft)：所有加星商品金色优先、能做多少做多少
     //   → 商品の売却（卖掉带涨价标记的工艺品）→ 回野外
     "Workshop": {
+        "on_error": ["Workshop_Recover"],
         "desc": "任务入口（野外 HUD、ESC 菜单或已在農園本部 / 設備管理 / 工作工房）",
         "next": [
             "[JumpBack]Common_Reconnect",
@@ -26,6 +27,7 @@
         "timeout": 60000
     },
     "WS_OpenFarm": {
+        "on_error": ["Workshop_Recover"],
         "desc": "ESC 菜单 → 底部「農園本部」",
         "recognition": "OCR",
         "expected": "ヘルプ",
@@ -43,6 +45,7 @@
         "timeout": 30000
     },
     "WS_OpenFacility": {
+        "on_error": ["Workshop_Recover"],
         "desc": "農園本部 → 左侧「設備管理」",
         "recognition": "OCR",
         "expected": "設備管理",
@@ -62,6 +65,7 @@
         "timeout": 30000
     },
     "WS_CollectAll": {
+        "on_error": ["Workshop_Recover"],
         "desc": "設備管理：「一括受け取り」领取所有设施产出（清掉挡住名字的气泡、空出排队槽）",
         "max_hit": 1,
         "recognition": "OCR",
@@ -81,6 +85,7 @@
         ]
     },
     "WS_Scroll": {
+        "on_error": ["Workshop_Recover"],
         "desc": "設備管理：还没看到 NO.23 工作工房就往下小步滑",
         "max_hit": 10,
         "recognition": "OCR",
@@ -100,6 +105,7 @@
         ]
     },
     "WS_Find": {
+        "on_error": ["Workshop_Recover"],
         "desc": "設備管理：找到「工作工房」文字，点它下方的地块",
         "recognition": "OCR",
         "expected": "^工作工房$",
@@ -117,6 +123,7 @@
         "timeout": 20000
     },
     "WS_FindByNo": {
+        "on_error": ["Workshop_Recover"],
         "desc": "名字被产出气泡挡住时：用「NO.23」定位",
         "recognition": "OCR",
         "expected": "^N[O0]\\.?23$",
@@ -134,6 +141,7 @@
         "timeout": 20000
     },
     "WS_FindByLeft": {
+        "on_error": ["Workshop_Recover"],
         "desc": "NO.23 整块被气泡挡住时：用左边「NO.22」定位（右 232）",
         "recognition": "OCR",
         "expected": "^N[O0]\\.?22$",
@@ -151,6 +159,7 @@
         "timeout": 20000
     },
     "WS_InShop": {
+        "on_error": ["Workshop_Recover"],
         "desc": "已进入工作工房 → 第一阶段：缺木炭去溶鉱炉、缺金属去精錬所做一批",
         "recognition": "OCR",
         "expected": "^工作工房$",
@@ -168,6 +177,7 @@
         ]
     },
     "WS_MatWait": {
+        "on_error": ["Workshop_Recover"],
         "desc": "等材料做完（pre_delay / next 由 WorkshopDaily(materials) 覆写；没有生产时直接做商品）",
         "pre_delay": 0,
         "next": [
@@ -177,6 +187,7 @@
         ]
     },
     "WS_ReExit": {
+        "on_error": ["Workshop_Recover"],
         "desc": "有材料在做：退出工作工房去领取",
         "recognition": "OCR",
         "expected": "^工作工房$",
@@ -192,6 +203,7 @@
         "timeout": 30000
     },
     "WS_ReCollect": {
+        "on_error": ["Workshop_Recover"],
         "desc": "設備管理：再领一次产出（拿到做好的材料）",
         "max_hit": 1,
         "recognition": "OCR",
@@ -212,6 +224,7 @@
         "timeout": 20000
     },
     "WS_ReScroll": {
+        "on_error": ["Workshop_Recover"],
         "max_hit": 10,
         "recognition": "OCR",
         "expected": "設備管理",
@@ -230,6 +243,7 @@
         ]
     },
     "WS_ReFind": {
+        "on_error": ["Workshop_Recover"],
         "recognition": "OCR",
         "expected": "^工作工房$",
         "roi": [100, 150, 920, 500],
@@ -246,6 +260,7 @@
         "timeout": 20000
     },
     "WS_ReFindByNo": {
+        "on_error": ["Workshop_Recover"],
         "recognition": "OCR",
         "expected": "^N[O0]\\.?23$",
         "roi": [100, 90, 920, 560],
@@ -262,6 +277,7 @@
         "timeout": 20000
     },
     "WS_ReFindByLeft": {
+        "on_error": ["Workshop_Recover"],
         "recognition": "OCR",
         "expected": "^N[O0]\\.?22$",
         "roi": [100, 90, 920, 560],
@@ -278,6 +294,7 @@
         "timeout": 20000
     },
     "WS_Craft": {
+        "on_error": ["Workshop_Recover"],
         "desc": "第二阶段：所有加星商品，金色优先，能做多少做多少",
         "recognition": "OCR",
         "expected": "^工作工房$",
@@ -295,6 +312,7 @@
         ]
     },
     "WS_ExitShop": {
+        "on_error": ["Workshop_Recover"],
         "desc": "关闭工作工房",
         "recognition": "OCR",
         "expected": "^工作工房$",
@@ -310,6 +328,7 @@
         "timeout": 30000
     },
     "WS_ExitFacility": {
+        "on_error": ["Workshop_Recover"],
         "desc": "設備管理 → 右上角返回農園本部",
         "recognition": "OCR",
         "expected": "設備管理",
@@ -325,6 +344,7 @@
         "timeout": 30000
     },
     "WS_OpenSell": {
+        "on_error": ["Workshop_Recover"],
         "desc": "農園本部 → 左侧「商品の売却」",
         "recognition": "OCR",
         "expected": "商品の売却",
@@ -340,6 +360,7 @@
         "timeout": 30000
     },
     "WS_Sell": {
+        "on_error": ["Workshop_Recover"],
         "desc": "商品の売却：卖掉带「↑xx%」涨价标记的工艺品（不分稀有度，全部数量）",
         "recognition": "OCR",
         "expected": "^商品の売却$",
@@ -357,6 +378,7 @@
         ]
     },
     "WS_CloseSell": {
+        "on_error": ["Workshop_Recover"],
         "desc": "关闭商品の売却回到農園本部",
         "recognition": "OCR",
         "expected": "^商品の売却$",
@@ -372,6 +394,7 @@
         "timeout": 30000
     },
     "WS_ExitFarm": {
+        "on_error": ["Workshop_Recover"],
         "desc": "農園本部 → X 回到 ESC 菜单",
         "recognition": "OCR",
         "expected": "農園本部",
@@ -387,12 +410,24 @@
         "timeout": 30000
     },
     "WS_Done": {
+        "on_error": ["Workshop_Recover"],
         "desc": "回到 ESC 菜单 → 收尾回野外",
         "recognition": "OCR",
         "expected": "ヘルプ",
         "roi": [60, 645, 150, 45],
         "next": [
             "Common_BackToHud"
+        ]
+    },
+
+    // ---------- 异常恢复 ----------
+    "Workshop_Recover": {
+        "desc": "任意一步超时 / 失败（常见原因：网络波动被甩回野外）→ 等几秒后从任务入口重新开始，最多 3 次",
+        "max_hit": 3,
+        "pre_delay": 5000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Workshop"
         ]
     }
 }
