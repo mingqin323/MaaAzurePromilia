@@ -248,6 +248,7 @@ class Kitchen:
         image = self.g.shot()
         out = []
         self.red_texts = []
+        self.ing_texts = []   # 与返回值一一对应的文字位置（订单商品按缺口追溯材料时用）
         texts = self.g.ocr(INGREDIENT_ROI, image)
         if not any(re.search(r"\d", t.text) for t in texts):
             # 很短的「3/3」这类小字，文字检测会漏掉：直接识别第一个食材的数量位置
@@ -259,6 +260,7 @@ class Kitchen:
                 + Game.count_color(image, [t.x, t.y, t.w, t.h], (345, 360), 0.45, 0.45) > 8
             if red:
                 self.red_texts.append(t)
+            self.ing_texts.append(t)
             parsed = self.parse_count(t.text)
             out.append((parsed[0], parsed[1], red) if parsed else (None, None, red))
         return out
@@ -423,7 +425,10 @@ class MillDaily(CustomAction):
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
         param = json.loads(argv.custom_action_param or "{}") or {}
-        skip = [norm(s) for s in param.get("skip", ["塩"])]
+        skip_raw = param.get("skip", ["塩"])
+        if isinstance(skip_raw, str):   # MFA 选项里填的是「塩,金麦粉」这样的字符串
+            skip_raw = re.split(r"[,，、\s]+", skip_raw)
+        skip = [norm(s) for s in skip_raw if s and s.strip()]
         per_item = int(param.get("per_item", 50))
         max_wait = int(param.get("max_wait", 300))
         k = Kitchen(Game(context))

@@ -114,11 +114,14 @@ class EquipDungeons(CustomAction):
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
         param = json.loads(argv.custom_action_param or "{}") or {}
-        quests = list(param.get("quests", ["烈炎の加護", "厚岩の重盾"]))
+        quests = [q.strip() for q in param.get("quests", ["烈炎の加護", "厚岩の重盾"]) if q and q.strip()]   # 选项留空的不打
         cost = int(param.get("cost", 40))
         timeout = int(param.get("battle_timeout", 420))
         dry = bool(param.get("dry_run", False))
         self.g = g = Game(context)
+        if not quests:
+            log("没有设置要打的副本")
+            return True
 
         g.click(*TAB_EQUIP, wait=2.0)
         start = self.stamina()

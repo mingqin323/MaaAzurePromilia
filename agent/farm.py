@@ -289,6 +289,8 @@ class SellRising(CustomAction):
         if not self.set_filter(g, keep):
             return True
         self.ensure_sort(g)
+        from orders import current_needs, name_key
+        reserved = {name_key(n) for n in current_needs()}   # 订单板还需要的物品不卖
         image = g.shot()
         picked = []
         for top in self.CARD_TOP:
@@ -297,6 +299,9 @@ class SellRising(CustomAction):
                 if not name:
                     continue
                 if not self.has_badge(image, x0, x1, top):
+                    continue
+                if name_key(name) in reserved:
+                    log(f"{name} 是订单要的，不卖")
                     continue
                 picked.append(name)
                 if not dry:

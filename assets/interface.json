@@ -57,17 +57,20 @@
         {
             "name": "农园烹饪",
             "entry": "Cook",
-            "description": "领篮子 → 一括受け取り → 製粉所（除塩外能做的各做一批）→ 調理場（加星金色料理能做多少做多少，再做加星的非金色料理）→ 补种（缺料作物的种子换到種倉庫最前面）→ キボの食堂投喂 → 商品の売却（卖掉带↑标记的金色料理）"
+            "description": "领篮子 → 一括受け取り → 製粉所（除塩外能做的各做一批）→ 調理場（加星金色料理能做多少做多少，再做加星的非金色料理）→ 补种（缺料作物的种子换到種倉庫最前面）→ キボの食堂投喂 → 商品の売却（卖掉带↑标记的金色料理）",
+            "option": ["MillSkip", "CookSell"]
         },
         {
             "name": "工作工房",
             "entry": "Workshop",
-            "description": "一括受け取り → 工作工房「商品」页：所有加星商品金色优先、能做多少做多少（缺木炭去溶鉱炉、缺金属去精錬所做一批）→ 商品の売却（卖掉带↑标记的工艺品）"
+            "description": "一括受け取り → 工作工房「商品」页：所有加星商品金色优先、能做多少做多少（缺木炭去溶鉱炉、缺金属去精錬所做一批）→ 商品の売却（卖掉带↑标记的工艺品）",
+            "option": ["WorkshopOrders", "WorkshopSell"]
         },
         {
             "name": "刷体力",
             "entry": "Dungeon",
-            "description": "デイリー依頼「装備獲得」：烈炎の加護 / 厚岩の重盾（难度 V）体力各打一半，进本后按 F1 自动战斗，结算后戻る"
+            "description": "デイリー依頼「装備獲得」：烈炎の加護 / 厚岩の重盾（难度 V）体力各打一半，进本后按 F1 自动战斗，结算后戻る",
+            "option": ["DungeonQuests"]
         },
         {
             "name": "领取奖励",
@@ -80,5 +83,124 @@
             "description": "收尾：先正常关闭游戏，30 秒内没退出就强制结束；同时关闭启动器"
         }
     ],
-    "option": {}
+    "option": {
+        "DungeonQuests": {
+            "type": "input",
+            "label": "要刷的装备副本",
+            "description": "デイリー依頼「装備獲得」里的副本名（难度自动选最高）。体力在两本之间按实际消耗各打一半；只想打一本就把第二个清空。",
+            "inputs": [
+                {
+                    "name": "quest1",
+                    "label": "副本 1",
+                    "default": "烈炎の加護",
+                    "pipeline_type": "string"
+                },
+                {
+                    "name": "quest2",
+                    "label": "副本 2",
+                    "default": "厚岩の重盾",
+                    "pipeline_type": "string"
+                }
+            ],
+            "pipeline_override": {
+                "DG_Equip": {
+                    "custom_action_param": {
+                        "quests": [
+                            "{quest1}",
+                            "{quest2}"
+                        ],
+                        "cost": 40,
+                        "battle_timeout": 420,
+                        "dry_run": false
+                    }
+                }
+            }
+        },
+        "MillSkip": {
+            "type": "input",
+            "label": "製粉所跳过的配方",
+            "description": "这些不做（已经溢出的），多个用逗号分隔，例如「塩,金麦粉」",
+            "inputs": [
+                {
+                    "name": "skip",
+                    "label": "跳过",
+                    "default": "塩",
+                    "pipeline_type": "string"
+                }
+            ],
+            "pipeline_override": {
+                "Cook_InMill": {
+                    "custom_action_param": {
+                        "skip": "{skip}",
+                        "per_item": 50,
+                        "max_wait": 300,
+                        "dry_run": false
+                    }
+                }
+            }
+        },
+        "CookSell": {
+            "type": "switch",
+            "label": "出售带涨价标记的金色料理",
+            "default_case": "Yes",
+            "cases": [
+                {
+                    "name": "Yes"
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "Cook_CloseCanteen": {
+                            "next": [
+                                "[JumpBack]Common_Reconnect",
+                                "Cook_ExitFarm",
+                                "Cook_CloseCanteen"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "WorkshopOrders": {
+            "type": "switch",
+            "label": "处理订单板",
+            "description": "材料够的订单交付；缺工作工房商品的先做出来（下次交付），出售时不卖订单要的物品",
+            "default_case": "Yes",
+            "cases": [
+                {
+                    "name": "Yes"
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "WS_OpenOrders": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ]
+        },
+        "WorkshopSell": {
+            "type": "switch",
+            "label": "出售带涨价标记的工艺品",
+            "default_case": "Yes",
+            "cases": [
+                {
+                    "name": "Yes"
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "WS_ExitFacility": {
+                            "next": [
+                                "[JumpBack]Common_Reconnect",
+                                "WS_ExitFarm",
+                                "WS_ExitFacility"
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    }
 }

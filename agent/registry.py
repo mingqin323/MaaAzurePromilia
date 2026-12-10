@@ -5,6 +5,7 @@ from farm import AddSeeds, FeedCanteen, SellRising
 from workshop import WorkshopDaily
 from dungeon import EquipDungeons
 from close_game import CloseGame
+from orders import OrderBoard
 
 CUSTOM_ACTIONS = {
     "MillDaily": MillDaily,
@@ -15,6 +16,7 @@ CUSTOM_ACTIONS = {
     "WorkshopDaily": WorkshopDaily,
     "EquipDungeons": EquipDungeons,
     "CloseGame": CloseGame,
+    "OrderBoard": OrderBoard,
 }
 
 CUSTOM_RECOGNITIONS: dict = {}
