@@ -29,13 +29,12 @@
     ],
     // 连接游戏窗口之前运行：游戏没开就启动启动器、点「スタート」并等待游戏窗口
     // 需要 Python 3.10+ 且已安装 maafw（pip install maafw）
+    // MFAAvalonia 会把非绝对路径的 exec 拼到 resource/base 下（工作目录也是那里），不会查 PATH，
+    // 所以经 resource/base/launch_game.bat 回到安装根目录再调用 python agent/launch_game.py
     "pretask": {
         "name": "launch_game",
         "label": "启动游戏",
-        "exec": "python",
-        "args": [
-            "./agent/launch_game.py"
-        ]
+        "exec": "launch_game.bat"
     },
     // 自定义动作（烹饪 / 製粉所 / 补种 / 食堂投喂）由 Python agent 提供
     "agent": {
