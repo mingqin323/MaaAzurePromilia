@@ -19,6 +19,7 @@ import re
 import time
 from dataclasses import dataclass
 
+import numpy as np
 from maa.context import Context
 from maa.custom_action import CustomAction
 
@@ -99,7 +100,7 @@ class Kitchen:
     def badges(self, image) -> list[tuple[int, int]]:
         """当前页所有完整可见的加星卡片：返回 (卡片中心 x, 卡片顶部 y)。"""
         cards = []
-        for x, y, w, h in self.g.match(BADGE_TEMPLATE, GRID_ROI, image, threshold=0.75):
+        for x, y, w, h in self.g.match(BADGE_TEMPLATE, GRID_ROI, image, threshold=0.6):
             cx, top = x + 37, y - 10
             if top >= GRID_TOP and top + 75 <= GRID_BOTTOM:
                 cards.append((cx, top))
@@ -150,12 +151,18 @@ class Kitchen:
 
     def select(self, dish: Dish) -> bool:
         """回到扫描时记录的位置点开它，核对右侧名字；不对就整表找一遍。"""
+        self.to_all_tab()   # 从别的设施返回后可能停在其它标签页
         self.scroll_top()
         for _ in range(dish.page):
             self.scroll_page()
         self.g.click(*dish.pos, wait=1.3)
-        if self.panel_name() == dish.name:
+        got = self.panel_name()
+        if got == dish.name:
             return True
+        log(f"按记录位置点到的是「{got}」，不是「{dish.name}」，整表重新找")
+        if not self.g.find_text("^調理場$|^製粉所$|^.{2,5}所$", [60, 112, 120, 30]):
+            log("当前已不在设施界面（可能被网络重载甩回野外）")
+            return False
         self.scroll_top()
         for _ in range(15):
             image = self.g.shot()
@@ -168,8 +175,20 @@ class Kitchen:
         return False
 
     # ---------- 右侧配方面板 ----------
+    # 数量那一行在不同设施里 y 不一样（調理場 543、製粉所 553），用「MAX」字样定位
+    qty_y = 543
+
+    def locate_qty_row(self) -> None:
+        """数量数字在 MIN/MAX 之间；按数字所在行定位（「MAX」小字 OCR 读不出来）。"""
+        t = self.g.find_text(r"^\d+$", [920, 522, 120, 48])
+        if t:
+            self.qty_y = t.cy
+
+    def _qty(self, x: int) -> tuple[int, int]:
+        return x, self.qty_y
+
     def read_qty(self) -> int | None:
-        got = self.g.find_text(r"^\d+$", QTY_ROI)
+        got = self.g.find_text(r"^\d+$", [900, self.qty_y - 13, 160, 26])
         return int(got.text) if got else None
 
     def tap_times(self, pos: tuple[int, int], times: int) -> None:
@@ -179,51 +198,154 @@ class Kitchen:
 
     def set_qty(self, n: int) -> bool:
         """用 MIN / MAX / − / ＋ 按钮把数量调到 n（直接在输入框里编辑不可靠）。"""
-        self.g.click(*QTY_MIN, wait=0.6)
+        self.locate_qty_row()
+        self.g.click(*self._qty(QTY_MIN[0]), wait=0.6)
         cur = self.read_qty()
         if n == 1 and cur == 1:
             return True
-        self.g.click(*QTY_MAX, wait=0.6)
+        self.g.click(*self._qty(QTY_MAX[0]), wait=0.6)
         top = self.read_qty()
         if top is None or n > top:
             log(f"数量设成 {n} 失败：最大只能 {top}")
             return False
         if top - n <= n - 1:
-            self.tap_times(QTY_MINUS, top - n)
+            self.tap_times(self._qty(QTY_MINUS[0]), top - n)
         else:
-            self.g.click(*QTY_MIN, wait=0.4)
-            self.tap_times(QTY_PLUS, n - 1)
+            self.g.click(*self._qty(QTY_MIN[0]), wait=0.4)
+            self.tap_times(self._qty(QTY_PLUS[0]), n - 1)
         for _ in range(3):
             cur = self.read_qty()
             if cur == n:
                 return True
             if cur is None:
                 break
-            self.tap_times(QTY_PLUS if cur < n else QTY_MINUS, abs(n - cur))
+            self.tap_times(self._qty((QTY_PLUS if cur < n else QTY_MINUS)[0]), abs(n - cur))
         log(f"数量设成 {n} 失败，读到 {cur}")
         return False
 
-    def read_ingredients(self) -> list[tuple[float, int]]:
-        """数量为 1 时读取每种食材的（拥有数, 单份需求）。"""
+    @staticmethod
+    def parse_count(text: str) -> tuple[float, int] | None:
+        """「232/4」「1K/6」；OCR 常把「/」认成「7」：「374」=3/4，「2K71」=2K/1。"""
+        s = text.replace(" ", "")
+        m = AMOUNT_RE.match(s)
+        if not m and "/" not in s:
+            # 取最后一个后面跟 1~2 位数字的「7」当作斜杠
+            m2 = re.fullmatch(r"([\d.]+[KkMm]?)7(\d{1,2})", s)
+            if m2:
+                m = AMOUNT_RE.match(f"{m2.group(1)}/{m2.group(2)}")
+        if not m:
+            return None
+        have = parse_amount(m.group(1))
+        need = int(m.group(2))
+        if have is None or need <= 0:
+            return None
+        return have, need
+
+    def read_ingredients(self) -> list[tuple[float | None, int | None, bool]]:
+        """数量为 1 时读取每种食材的（拥有数, 单份需求, 是否红字不足）。
+        红字食材的文字位置存在 self.red_texts，供追溯来源时点击。"""
+        image = self.g.shot()
         out = []
-        for t in self.g.ocr(INGREDIENT_ROI):
-            m = AMOUNT_RE.match(t.text.replace(" ", ""))
-            if not m:
-                continue
-            have = parse_amount(m.group(1))
-            need = int(m.group(2))
-            if have is not None and need > 0:
-                out.append((have, need))
+        self.red_texts = []
+        for t in self.g.ocr(INGREDIENT_ROI, image):
+            if not re.search(r"\d", t.text) or re.search(r"[^\dKkMm./ ]", t.text):
+                continue  # 只要纯数量文本
+            red = Game.count_color(image, [t.x, t.y, t.w, t.h], (0, 15), 0.45, 0.45) \
+                + Game.count_color(image, [t.x, t.y, t.w, t.h], (345, 360), 0.45, 0.45) > 8
+            if red:
+                self.red_texts.append(t)
+            parsed = self.parse_count(t.text)
+            out.append((parsed[0], parsed[1], red) if parsed else (None, None, red))
         return out
 
-    def possible(self) -> tuple[int, list[tuple[float, int]]]:
-        """返回 (可做数量, 食材)；读取失败时可做数量为 -1（不能当成缺料）。"""
+    # ---------- 缺料追溯 ----------
+    def open_source(self, t) -> tuple[str, list]:
+        """点食材图标 → 素材选择弹窗 → 放大镜 → 详情弹窗。返回（食材名, 来源文字列表）。"""
+        self.g.click(t.cx, t.y - 30, wait=1.5)
+        if not self.g.wait_text("使用する素材", [255, 185, 320, 32], timeout=5):
+            return "", []
+        name = next((x for x in self.g.ocr([400, 340, 340, 36]) if "の" in x.text or len(x.text) >= 3), None)
+        if name is None:
+            return "", []
+        # 名字右边的放大镜 → 详情弹窗（左上角有「所持数」）；点击偶尔会丢，校验后重试
+        mx = self.find_magnifier(name)
+        for _ in range(3):
+            self.g.click(mx, name.cy, wait=1.5)
+            if self.g.wait_text("所持", [255, 222, 70, 22], timeout=3):
+                break
+        else:
+            log(f"打不开 {name.text} 的详情")
+            return "", []
+        title = "".join(x.text for x in self.g.ocr([545, 240, 440, 34]))
+        sources = self.g.ocr([545, 375, 440, 100])
+        return norm(title), sources
+
+    def find_magnifier(self, name) -> int:
+        """放大镜是名字右侧的灰色圆形图标；OCR 的名字框有时会把它框进去，所以按颜色找。"""
+        image = self.g.shot()
+        y = name.cy
+        x_from, x_to = name.x + name.w - 40, min(name.x + name.w + 60, 1270)
+        band = image[y - 3:y + 4, x_from:x_to].astype(float) / 255
+        mx_, mn_ = band.max(axis=2), band.min(axis=2)
+        grey = ((mx_ - mn_) < 0.1) & (mx_ > 0.35) & (mx_ < 0.65)
+        cols = np.where(grey.mean(axis=0) > 0.25)[0]
+        if len(cols):
+            # 连续灰色段（允许中间有 ≤3px 的缺口：图标中心是白色放大镜图形）
+            runs, start = [], cols[0]
+            for a, b in zip(cols, list(cols[1:]) + [None]):
+                if b is None or b - a > 4:
+                    runs.append((start, a))
+                    start = b
+            good = [(s, e) for s, e in runs if 12 <= e - s <= 26]
+            if good:
+                s, e = max(good, key=lambda r: r[0])
+                return x_from + (s + e) // 2
+        return name.x + name.w - 11
+
+    def close_source_popups(self) -> None:
+        for _ in range(3):
+            if self.g.find_text("所持", [255, 222, 70, 22]):
+                self.g.click(1052, 235, wait=1.0)   # 详情弹窗 X
+            elif self.g.find_text("使用する素材", [255, 185, 320, 32]):
+                self.g.click(1052, 190, wait=1.0)   # 素材选择弹窗 X
+            else:
+                return
+
+    @staticmethod
+    def crop_name(item: str) -> str:
+        """「普通のシンゲツイモ」→「シンゲツイモ」。"""
+        return re.sub(r"^(普通|上質|良質|極上|高級|最高級|特上)[のな]", "", item)
+
+    def time_seconds(self) -> int:
+        """读生产按钮左侧的耗时（如「3分20秒」「48秒」）。"""
+        t = self.g.find_text(r"\d+秒|\d+分", [850, 585, 120, 26])
+        if not t:
+            return 0
+        m = re.search(r"(?:(\d+)時間)?(?:(\d+)分)?(?:(\d+)秒)?", t.text)
+        h, mi, s = (int(x) if x else 0 for x in m.groups())
+        return h * 3600 + mi * 60 + s
+
+    def back_to_kitchen(self) -> None:
+        self.g.click(1195, 135, wait=2.5)   # 右侧路径的第一个图标 = 料理
+        if not self.g.find_text("^調理場$", [60, 112, 100, 30]):
+            log("没能从设施返回調理場")
+
+    def possible(self) -> tuple[int, list]:
+        """返回 (可做数量, 食材)；读取失败时可做数量为 -1（不能当成缺料）。
+        有任何红字（不足）的食材 → 0；数量解析不出来时退而读 MAX（单批上限 50）。"""
         if not self.set_qty(1):
             return -1, []
         ing = self.read_ingredients()
         if not ing:
             return -1, []
-        return int(min(have // need for have, need in ing)), ing
+        if any(red for _, _, red in ing):
+            return 0, ing
+        if all(h is not None for h, _, _ in ing):
+            return int(min(h // n for h, n, _ in ing)), ing
+        self.g.click(*self._qty(QTY_MAX[0]), wait=0.6)
+        top = self.read_qty()
+        self.g.click(*self._qty(QTY_MIN[0]), wait=0.4)
+        return (top if top is not None else -1), ing
 
     def free_slots(self) -> int:
         return len([t for t in self.g.ocr(QUEUE_ROI) if "待機中" in t.text])
@@ -260,33 +382,115 @@ class Kitchen:
         return done
 
 
-class CookDaily(CustomAction):
-    """custom_action_param:
-    {"gold_ratio": 0.7, "batch_max": 50, "fallback": "クロディ", "keep_slots_for_blue": 1, "dry_run": false}
+
+MILL_GRID_ROI = [335, 170, 450, 460]
+KANA_KANJI = re.compile(r"[ぁ-んァ-ヶー一-龥]")
+
+
+class MillDaily(CustomAction):
+    """製粉所：除 skip 里的（塩 / 金麦粉，已经溢出）以外，能做的都做一批；
+    做不了的（灰色卡片）追溯红字原料，缺的作物交给 Cook_AddSeeds 补种。
+
+    custom_action_param:
+    {"skip": ["塩", "金麦粉"], "per_item": 50, "max_wait": 300, "dry_run": false}
+
+    生产耗时写进 Cook_MillWait 的 pre_delay，等完再「一括受け取り」后去調理場。
+    调用前提：已在製粉所界面。
     """
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
         param = json.loads(argv.custom_action_param or "{}") or {}
-        ratio = float(param.get("gold_ratio", 0.7))
-        batch_max = int(param.get("batch_max", 50))
-        fallback = str(param.get("fallback", "クロディ"))
-        keep_for_blue = int(param.get("keep_slots_for_blue", 1))
-
+        skip = [norm(s) for s in param.get("skip", ["塩", "金麦粉"])]
+        per_item = int(param.get("per_item", 50))
+        max_wait = int(param.get("max_wait", 300))
         k = Kitchen(Game(context))
         k.dry_run = bool(param.get("dry_run", False))
+
+        cards = [t for t in k.g.ocr(MILL_GRID_ROI)
+                 if KANA_KANJI.search(t.text) and t.h >= 12]
+        cards.sort(key=lambda t: (t.cy // 40, t.cx))
+        log(f"製粉所配方: {[t.text for t in cards]}")
+        if not cards:
+            return False
+
+        crops: list[str] = []
+        wait_s = 0
+        for t in cards:
+            if k.g.stopping():
+                break
+            k.g.click(t.cx, t.cy, wait=1.3)
+            name = k.panel_name()
+            short = k.crop_name(name)
+            if not name or short in skip or name in skip:
+                log(f"跳过 {name or t.text}")
+                continue
+            can, ing = k.possible()
+            if can < 0:
+                log(f"读不出 {name} 的可做数量，跳过")
+                continue
+            if can > 0:
+                n = min(can, per_item)
+                log(f"{name}: 可做 {can}，做 {n}")
+                if k.set_qty(n):
+                    wait_s = max(wait_s, k.time_seconds())
+                    if k.dry_run:
+                        log(f"[dry_run] 生产 {name} ×{n}")
+                    elif not k.start(n):
+                        log(f"{name} 没能开始生产")
+                continue
+            # 灰色：原料不足 → 找出是哪种作物
+            for red in list(k.red_texts):
+                raw, sources = k.open_source(red)
+                src = [s.text for s in sources]
+                if raw and any("栽培" in s for s in src):
+                    crops.append(k.crop_name(raw))
+                    log(f"{name} 缺原料 {raw}（栽培）→ 补种")
+                else:
+                    log(f"{name} 缺原料 {raw or '?'}，来源 {src}，无法自动处理")
+                k.close_source_popups()
+
+        crops = sorted(set(c for c in crops if c))
+        wait_ms = min(wait_s + 5, max_wait) * 1000 if wait_s else 0
+        log(f"製粉所等待 {wait_ms // 1000}s；需要补种: {crops or '无'}")
+        context.override_pipeline({
+            "Cook_MillWait": {"pre_delay": wait_ms},
+            "Cook_AddSeeds": {"custom_action_param": {"crops": crops, "dry_run": k.dry_run}},
+        })
+        return True
+
+
+class CookDaily(CustomAction):
+    """custom_action_param:
+    {"gold_ratio": 0.7, "batch_max": 50, "fallback": "クロディ",
+     "keep_slots_for_blue": 1, "dry_run": false}
+
+    按规则排产金色（70%）/ 兜底 / 蓝色料理。调用前提：已在調理場界面。
+    """
+
+    def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
+        param = json.loads(argv.custom_action_param or "{}") or {}
+        k = Kitchen(Game(context))
+        k.dry_run = bool(param.get("dry_run", False))
+        batch_max = int(param.get("batch_max", 50))
+
         dishes = k.scan()
         if not dishes:
             log("没有找到加星料理")
             return False
-
         unreadable = [d.name for d in dishes if d.possible < 0]
         if unreadable:
             log(f"读不出可做数量: {'、'.join(unreadable)}，为避免做错料理，停止本次烹饪")
             return False
-
         golds = sorted([d for d in dishes if d.rarity == "gold"], key=lambda d: not d.arrow)
+        return self.cook(k, dishes, golds, param, batch_max)
+
+    # ---------- cook ----------
+    def cook(self, k: Kitchen, dishes: list[Dish], golds: list[Dish], param: dict, batch_max: int) -> bool:
+        ratio = float(param.get("gold_ratio", 0.7))
+        fallback = str(param.get("fallback", "クロディ"))
+        keep_for_blue = int(param.get("keep_slots_for_blue", 1))
         blues = [d for d in dishes if d.rarity == "blue"]
-        missing = [d for d in golds if d.possible == 0]
+        keep = keep_for_blue if blues else 0
 
         for d in golds:
             if d.possible == 0:
@@ -300,8 +504,7 @@ class CookDaily(CustomAction):
                 return False
             target = max(1, math.floor(can * ratio)) if can else 0
             log(f"{d.name}: 可做 {can}，按 {ratio:.0%} 做 {target}")
-            if target and k.produce(target, batch_max, keep_for_blue if blues else 0) == 0 \
-                    and k.free_slots() > (keep_for_blue if blues else 0):
+            if target and k.produce(target, batch_max, keep) == 0 and k.free_slots() > keep:
                 log(f"{d.name} 排产失败（不是缺料），为避免做错料理，停止本次烹饪")
                 return False
 
@@ -311,20 +514,21 @@ class CookDaily(CustomAction):
             log(f"金色料理都做不了，做兜底料理 {fb.name if fb else fallback}")
             if fb and k.select(fb):
                 can, _ = k.possible()
-                if can:
-                    k.produce(can, batch_max, 0)
+                if can > 0:
+                    k.produce(can, batch_max, keep)
 
         for d in blues:
-            if not k.select(d):
-                continue
             if k.free_slots() == 0:
                 log("排队槽已满，蓝色料理留到下次")
                 break
+            if not k.select(d):
+                continue
             can, _ = k.possible()
             log(f"{d.name}: 可做 {can}")
             if can > 0:
                 k.produce(can, batch_max, 0)
 
+        missing = [d.name for d in golds if d.possible == 0]
         if missing:
-            log("缺料的金色料理: " + "、".join(d.name for d in missing))
+            log("缺料的金色料理: " + "、".join(missing))
         return True

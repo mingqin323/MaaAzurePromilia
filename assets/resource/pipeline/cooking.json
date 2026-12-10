@@ -1,15 +1,27 @@
 {
-    // 烹饪：ESC 菜单 → 農園本部 → 领篮子（各一次）→ 設備管理 → NO.29 調理場 → CookDaily（agent）→ 退出
+    // 烹饪：ESC 菜单 → 農園本部 → 领篮子（各一次）→ 設備管理（一括受け取り）
+    //   → NO.17 製粉所：MillDaily（除塩 / 金麦粉外能做的都做一批，做不了的记下缺的作物）
+    //   → 等製粉所做完 → 再「一括受け取り」→ NO.29 調理場
+    //   → CookDaily：金色 70% / 兜底 / 蓝色
+    //   → 畑小屋・種の管理（补种缺的作物）→ キボの食堂（投喂非金色食物）→ 回野外
     "Cook": {
-        "desc": "任务入口（野外 HUD、ESC 菜单或已在農園本部）",
+        "desc": "任务入口（野外 HUD、ESC 菜单或已在農園本部 / 設備管理 / 製粉所 / 調理場）",
         "next": [
             "[JumpBack]Common_Reconnect",
             "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_CloseLevelUp",
+            "Cook_InMill",
+            "Cook_InKitchen",
             "Cook_Basket1",
             "Cook_Basket2",
             "Cook_OpenFacility",
+            "Cook_CollectAll",
+            "Cook_FindMill",
+            "Cook_FindMillByNo",
+            "Cook_FindMillByRight",
+            "Cook_ScrollToMill",
             "Cook_OpenFarm",
+            "[JumpBack]Common_BackFromFarmSub",
             "[JumpBack]Common_CloseObtain",
             "[JumpBack]Common_HudOpenMenu"
         ],
@@ -78,12 +90,175 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
-            "Cook_FindKitchen",
-            "Cook_ScrollFacility",
+            "Cook_CollectAll",
+            "Cook_FindMill",
+            "Cook_FindMillByNo",
+            "Cook_FindMillByRight",
+            "Cook_ScrollToMill",
             "Cook_OpenFacility"
         ],
         "timeout": 30000
     },
+    "Cook_CollectAll": {
+        "desc": "設備管理：左下「一括受け取り」领取所有设施产出（清掉挡住设施名字的产出气泡，并空出排队槽）",
+        "max_hit": 1,
+        "recognition": "OCR",
+        "expected": "一括受け取り",
+        "roi": [15, 525, 110, 25],
+        "action": "Click",
+        "target": [35, 575, 55, 55],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseItemsPopup",
+            "[JumpBack]Common_CloseLevelUp",
+            "Cook_FindMill",
+            "Cook_FindMillByNo",
+            "Cook_FindMillByRight",
+            "Cook_ScrollToMill"
+        ]
+    },
+
+    // ---------- 製粉所 ----------
+    "Cook_ScrollToMill": {
+        "desc": "設備管理：还没看到 NO.17 製粉所就往下滑（小步滑，避免一下滑过头）",
+        "max_hit": 8,
+        "recognition": "OCR",
+        "expected": "設備管理",
+        "roi": [55, 18, 100, 28],
+        "action": "Swipe",
+        "begin": [560, 600, 10, 10],
+        "end": [560, 400, 10, 10],
+        "duration": 800,
+        "post_delay": 1500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_FindMill",
+            "Cook_FindMillByNo",
+            "Cook_FindMillByRight",
+            "Cook_ScrollToMill"
+        ]
+    },
+    "Cook_FindMill": {
+        "desc": "設備管理：找到「製粉所」（NO.17）文字，点它下方的地块",
+        "recognition": "OCR",
+        "expected": "^製粉所$",
+        "roi": [100, 150, 920, 500],
+        "action": "Click",
+        "target_offset": [50, 40, 0, 0],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_InMill",
+            "Cook_FindMill",
+            "Cook_FindMillByNo",
+            "Cook_FindMillByRight"
+        ],
+        "timeout": 20000
+    },
+    "Cook_FindMillByNo": {
+        "desc": "「製粉所」文字被产出气泡挡住时：用「NO.17」定位",
+        "recognition": "OCR",
+        "expected": "^N[O0]\\.?17$",
+        "roi": [100, 90, 920, 560],
+        "action": "Click",
+        "target_offset": [35, 70, 0, 0],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_InMill",
+            "Cook_FindMill",
+            "Cook_FindMillByNo",
+            "Cook_FindMillByRight"
+        ],
+        "timeout": 20000
+    },
+    "Cook_FindMillByRight": {
+        "desc": "NO.17 整块被气泡挡住时：用右边「NO.18」定位（左 232）",
+        "recognition": "OCR",
+        "expected": "^N[O0]\\.?18$",
+        "roi": [100, 90, 920, 560],
+        "action": "Click",
+        "target_offset": [-197, 70, 0, 0],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_InMill",
+            "Cook_FindMill",
+            "Cook_FindMillByNo",
+            "Cook_FindMillByRight"
+        ],
+        "timeout": 20000
+    },
+    "Cook_InMill": {
+        "desc": "已进入製粉所 → 除塩 / 金麦粉外能做的都做一批；缺作物的记下来",
+        "recognition": "OCR",
+        "expected": "^製粉所$",
+        "roi": [60, 112, 100, 30],
+        "action": "Custom",
+        "custom_action": "MillDaily",
+        "custom_action_param": {
+            "skip": ["塩", "金麦粉"],
+            "per_item": 50,
+            "max_wait": 300,
+            "dry_run": false
+        },
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_ExitMill"
+        ]
+    },
+    "Cook_ExitMill": {
+        "desc": "关闭製粉所",
+        "recognition": "OCR",
+        "expected": "^製粉所$",
+        "roi": [60, 112, 100, 30],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 2500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_MillWait",
+            "Cook_ExitMill"
+        ],
+        "timeout": 30000
+    },
+    "Cook_MillWait": {
+        "desc": "等製粉所做完（pre_delay 由 MillDaily 覆写；没有生产时为 0）",
+        "recognition": "OCR",
+        "expected": "設備管理",
+        "roi": [55, 18, 100, 28],
+        "pre_delay": 0,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_CollectAfterMill",
+            "Cook_FindKitchen",
+            "Cook_FindKitchenByRight",
+            "Cook_ScrollFacility"
+        ],
+        "timeout": 30000
+    },
+    "Cook_CollectAfterMill": {
+        "desc": "設備管理：再「一括受け取り」，拿到製粉所做好的食材",
+        "max_hit": 1,
+        "recognition": "OCR",
+        "expected": "一括受け取り",
+        "roi": [15, 525, 110, 25],
+        "action": "Click",
+        "target": [35, 575, 55, 55],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseItemsPopup",
+            "[JumpBack]Common_CloseLevelUp",
+            "Cook_FindKitchen",
+            "Cook_FindKitchenByRight",
+            "Cook_ScrollFacility"
+        ],
+        "timeout": 20000
+    },
+
+    // ---------- 調理場 ----------
     "Cook_ScrollFacility": {
         "desc": "設備管理：还没看到「調理場」就往下滑",
         "max_hit": 6,
@@ -98,6 +273,7 @@
         "next": [
             "[JumpBack]Common_Reconnect",
             "Cook_FindKitchen",
+            "Cook_FindKitchenByRight",
             "Cook_ScrollFacility"
         ]
     },
@@ -112,12 +288,29 @@
         "next": [
             "[JumpBack]Common_Reconnect",
             "Cook_InKitchen",
-            "Cook_FindKitchen"
+            "Cook_FindKitchen",
+            "Cook_FindKitchenByRight"
+        ],
+        "timeout": 20000
+    },
+    "Cook_FindKitchenByRight": {
+        "desc": "「調理場」文字常被产出气泡挡住：用右边 NO.30「製革所」定位（左 185、下 40）",
+        "recognition": "OCR",
+        "expected": "^製革所$",
+        "roi": [100, 90, 920, 560],
+        "action": "Click",
+        "target_offset": [-185, 40, 0, 0],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_InKitchen",
+            "Cook_FindKitchen",
+            "Cook_FindKitchenByRight"
         ],
         "timeout": 20000
     },
     "Cook_InKitchen": {
-        "desc": "已进入調理場 → 交给 agent 按规则排产",
+        "desc": "已进入調理場 → 按规则排产：金色 70% / 兜底 / 蓝色",
         "recognition": "OCR",
         "expected": "^調理場$",
         "roi": [60, 112, 100, 30],
@@ -151,7 +344,7 @@
         "timeout": 30000
     },
     "Cook_ExitFacility": {
-        "desc": "设備管理 → 右上角返回",
+        "desc": "设備管理 → 右上角返回農園本部",
         "recognition": "OCR",
         "expected": "設備管理",
         "roi": [55, 18, 100, 28],
@@ -160,11 +353,138 @@
         "post_delay": 2500,
         "next": [
             "[JumpBack]Common_Reconnect",
-            "Cook_ExitFarm",
+            "Cook_OpenHatake",
             "Cook_ExitFacility"
         ],
         "timeout": 30000
     },
+
+    // ---------- 补种 ----------
+    "Cook_OpenHatake": {
+        "desc": "農園本部 → 底部「畑小屋」",
+        "recognition": "OCR",
+        "expected": "農園本部",
+        "roi": [55, 18, 100, 28],
+        "action": "Click",
+        "target": [835, 625, 50, 40],
+        "post_delay": 3500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_OpenSeeds",
+            "Cook_OpenHatake"
+        ],
+        "timeout": 30000
+    },
+    "Cook_OpenSeeds": {
+        "desc": "畑小屋 → 右下「種の管理」",
+        "recognition": "OCR",
+        "expected": "^畑小屋$",
+        "roi": [60, 120, 100, 30],
+        "action": "Click",
+        "target": [1030, 620, 46, 46],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_AddSeeds",
+            "Cook_OpenSeeds"
+        ],
+        "timeout": 30000
+    },
+    "Cook_AddSeeds": {
+        "desc": "種倉庫：把缺料作物的种子收进去（crops 由 CookDaily(synth) 覆写）",
+        "recognition": "OCR",
+        "expected": "種倉庫",
+        "roi": [590, 180, 110, 32],
+        "action": "Custom",
+        "custom_action": "AddSeeds",
+        "custom_action_param": {
+            "crops": [],
+            "dry_run": false
+        },
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_CloseSeeds"
+        ]
+    },
+    "Cook_CloseSeeds": {
+        "desc": "关闭種の管理",
+        "recognition": "OCR",
+        "expected": "種倉庫",
+        "roi": [590, 180, 110, 32],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 2500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_CloseHatake",
+            "Cook_CloseSeeds"
+        ],
+        "timeout": 30000
+    },
+    "Cook_CloseHatake": {
+        "desc": "关闭畑小屋回到農園本部",
+        "recognition": "OCR",
+        "expected": "^畑小屋$",
+        "roi": [60, 120, 100, 30],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_OpenCanteen",
+            "Cook_CloseHatake"
+        ],
+        "timeout": 30000
+    },
+
+    // ---------- 投喂 ----------
+    "Cook_OpenCanteen": {
+        "desc": "農園本部 → 底部「キボの食堂」",
+        "recognition": "OCR",
+        "expected": "農園本部",
+        "roi": [55, 18, 100, 28],
+        "action": "Click",
+        "target": [920, 625, 50, 40],
+        "post_delay": 3500,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_FeedCanteen",
+            "Cook_OpenCanteen"
+        ],
+        "timeout": 30000
+    },
+    "Cook_FeedCanteen": {
+        "desc": "キボの食堂：投喂非金色食物",
+        "recognition": "OCR",
+        "expected": "キボの食堂",
+        "roi": [50, 110, 130, 28],
+        "action": "Custom",
+        "custom_action": "FeedCanteen",
+        "custom_action_param": {
+            "dry_run": false
+        },
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_CloseCanteen"
+        ]
+    },
+    "Cook_CloseCanteen": {
+        "desc": "关闭キボの食堂",
+        "recognition": "OCR",
+        "expected": "キボの食堂",
+        "roi": [50, 110, 130, 28],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Cook_ExitFarm",
+            "Cook_CloseCanteen"
+        ],
+        "timeout": 30000
+    },
+
+    // ---------- 收尾 ----------
     "Cook_ExitFarm": {
         "desc": "農園本部 → X 回到 ESC 菜单",
         "recognition": "OCR",

@@ -1,9 +1,13 @@
 """自定义动作/识别的统一注册表：MFA 通过 AgentServer 注册，本地调试脚本直接注册到 Resource。"""
 
-from cooking import CookDaily
+from cooking import CookDaily, MillDaily
+from farm import AddSeeds, FeedCanteen
 
 CUSTOM_ACTIONS = {
+    "MillDaily": MillDaily,
     "CookDaily": CookDaily,
+    "AddSeeds": AddSeeds,
+    "FeedCanteen": FeedCanteen,
 }
 
 CUSTOM_RECOGNITIONS: dict = {}

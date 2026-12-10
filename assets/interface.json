@@ -37,6 +37,13 @@
             "./agent/launch_game.py"
         ]
     },
+    // 自定义动作（烹饪 / 製粉所 / 补种 / 食堂投喂）由 Python agent 提供
+    "agent": {
+        "child_exec": "python",
+        "child_args": [
+            "./agent/main.py"
+        ]
+    },
     "resource": [
         {
             "name": "日服",
@@ -54,6 +61,11 @@
             "name": "领取奖励",
             "entry": "Reward",
             "description": "邮件一括受取、活躍（デイリー/ウィークリー）任务与宝箱、漫遊記クエスト"
+        },
+        {
+            "name": "农园烹饪",
+            "entry": "Cook",
+            "description": "领篮子 → 一括受け取り → 製粉所（除塩/金麦粉外能做的各做一批）→ 調理場（加星金色料理 70%、都做不了时做クロディキャンディ、其余做蓝色）→ 补种 → キボの食堂投喂非金色食物"
         }
     ],
     "option": {}

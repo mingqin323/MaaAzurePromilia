@@ -46,6 +46,15 @@
         "target": [560, 600, 160, 40],
         "post_delay": 1500
     },
+    "Common_BackFromFarmSub": {
+        "desc": "停在农园的子界面（畑小屋 / 種倉庫 / キボの食堂 / オーダーボード）时点右上角 X 退回",
+        "recognition": "OCR",
+        "expected": "^(畑小屋|種倉庫|キボの食堂|オーダーボード)$",
+        "roi": [40, 15, 680, 200],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 2500
+    },
     "Common_HudOpenMenu": {
         "desc": "野外 HUD（左下「Enter」）→ 按 ESC 打开菜单（菜单是单独场景，会有加载）",
         "recognition": "OCR",
@@ -77,8 +86,30 @@
             "Common_AtHud",
             "[JumpBack]Common_CloseObtain",
             "[JumpBack]Common_CloseLevelUp",
+            "[JumpBack]Common_CloseItemsPopup",
+            "[JumpBack]Common_BackFromFarmSub",
+            "[JumpBack]Common_BackFromFacility",
+            "[JumpBack]Common_BackFromFarm",
             "[JumpBack]Common_MenuToHud"
         ],
-        "timeout": 60000
+        "timeout": 90000
+    },
+    "Common_BackFromFacility": {
+        "desc": "停在生产设施（調理場 / 製粉所 等）里时点右上角 X 退回設備管理",
+        "recognition": "OCR",
+        "expected": "^.{2,4}(所|場|炉|台|房)$",
+        "roi": [60, 112, 100, 30],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 2500
+    },
+    "Common_BackFromFarm": {
+        "desc": "停在農園本部 / 設備管理时点右上角 X 退回",
+        "recognition": "OCR",
+        "expected": "^(農園本部|設備管理)$",
+        "roi": [55, 18, 100, 28],
+        "action": "Click",
+        "target": [1230, 15, 30, 30],
+        "post_delay": 3000
     }
 }
