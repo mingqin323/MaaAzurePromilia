@@ -3,9 +3,8 @@
 流程（每次）：选副本 → 难度 V → シングル挑戦 → 依頼を開始 → 进本后按 F1（自动战斗）
 → 等「BATTLE RESULTS」→ 戻る（回到デイリー依頼，副本保持选中）。
 
-体力分配（用户规则：各打一半）：记下开始时的体力 S，第一本打到消耗约 S/2 为止，剩下的给第二本；
-每次开打前读实际体力，不足 cost 就停。实测一次领取消耗可能不止 40（可能是双倍领取），
-所以不按固定次数算。
+体力分配（用户规则：各打一半）：领取奖励时游戏自动按最高倍率扣体力（最多 3 倍 = 120），
+每局消耗不固定；所以每局开打前读实际体力（不足 cost 就停），并选累计消耗最少的副本。
 """
 
 from __future__ import annotations
@@ -130,24 +129,39 @@ class EquipDungeons(CustomAction):
         if start < cost:
             log("体力不足，不刷")
             return True
-        # 第 i 本打到体力降到 floor 以下为止；最后一本打到不够 cost
-        floors = [start - start * (i + 1) // len(quests) for i in range(len(quests))]
-        floors[-1] = 0
+        # 领取奖励时游戏会自动按最高倍率扣体力（最多 3 倍 = 120），每局消耗不固定，
+        # 所以按实际消耗平衡：每局都选目前消耗最少的副本
+        spent = {q: 0 for q in quests}
+        failed: set[str] = set()
+        current = None
         runs = 0
-        for name, floor in zip(quests, floors):
-            if not self.select(name):
+        while not g.stopping():
+            s = self.stamina()
+            if s is None or s < cost:
+                break
+            candidates = [q for q in quests if q not in failed]
+            if not candidates:
+                break
+            name = min(candidates, key=lambda q: (spent[q], quests.index(q)))
+            if name != current:
+                if not self.select(name):
+                    failed.add(name)
+                    continue
+                self.ensure_hardest()
+                current = name
+            if dry:
+                log(f"[dry_run] 会打 {name}（体力 {s}）")
+                spent[name] += cost
+                if all(spent[q] for q in candidates):
+                    break
                 continue
-            self.ensure_hardest()
-            while not g.stopping():
-                s = self.stamina()
-                if s is None or s < cost or (s <= floor and floor > 0):
-                    break
-                if dry:
-                    log(f"[dry_run] 会打 {name}（体力 {s}）")
-                    break
-                log(f"开打 {name}（体力 {s}）")
-                if not self.run_once(name, timeout):
-                    return False
-                runs += 1
-        log(f"刷体力结束：共打 {runs} 次，剩余体力 {self.stamina()}")
+            log(f"开打 {name}（体力 {s}）")
+            if not self.run_once(name, timeout):
+                return False
+            after = self.stamina()
+            used = s - after if after is not None else cost
+            spent[name] += max(used, cost)
+            runs += 1
+            log(f"{name} 消耗 {used} 体力（累计 {spent[name]}）")
+        log(f"刷体力结束：共打 {runs} 次，各本消耗 {spent}，剩余体力 {self.stamina()}")
         return True
