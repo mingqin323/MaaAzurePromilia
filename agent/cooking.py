@@ -31,8 +31,8 @@ BADGE_TEMPLATE = "cook/star_badge.png"
 RECIPE_NAME_ROI = [840, 135, 170, 25]
 INGREDIENT_ROI = [828, 200, 300, 180]   # 食材最多 4 个，分布在成品图左侧和下方
 QTY_ROI = [900, 530, 160, 26]
-QTY_FIELD = (978, 543)
-QTY_COMMIT = (985, 470)   # 点说明文字区域让输入框失焦
+QTY_MIN, QTY_MINUS = (850, 543), (877, 543)
+QTY_PLUS, QTY_MAX = (1079, 543), (1106, 543)
 START_BTN = (1050, 603)
 QUEUE_ROI = [130, 370, 190, 262]
 GRID_SWIPE_X = 560
@@ -72,7 +72,7 @@ class Kitchen:
 
     def scroll_page(self) -> None:
         # 慢速、短距离，避免惯性滑过头漏掉卡片（可见区域约 460px，卡片 + 名字约 105px）
-        self.g.swipe(GRID_SWIPE_X, 540, GRID_SWIPE_X, 330, 1500, wait=1.5)
+        self.g.swipe(GRID_SWIPE_X, 520, GRID_SWIPE_X, 360, 1500, wait=1.5)
 
     @staticmethod
     def classify(image, cx: int, top: int) -> str:
@@ -168,14 +168,39 @@ class Kitchen:
         return False
 
     # ---------- 右侧配方面板 ----------
-    def set_qty(self, n: int) -> bool:
-        self.g.click(*QTY_FIELD, wait=0.8)
-        self.g.input_text(str(n))
-        self.g.click(*QTY_COMMIT, wait=1.0)
+    def read_qty(self) -> int | None:
         got = self.g.find_text(r"^\d+$", QTY_ROI)
-        if got and got.text == str(n):
+        return int(got.text) if got else None
+
+    def tap_times(self, pos: tuple[int, int], times: int) -> None:
+        for _ in range(times):
+            self.g.click(*pos, wait=0.12)
+        time.sleep(0.6)
+
+    def set_qty(self, n: int) -> bool:
+        """用 MIN / MAX / − / ＋ 按钮把数量调到 n（直接在输入框里编辑不可靠）。"""
+        self.g.click(*QTY_MIN, wait=0.6)
+        cur = self.read_qty()
+        if n == 1 and cur == 1:
             return True
-        log(f"数量设成 {n} 失败，读到 {got.text if got else None}")
+        self.g.click(*QTY_MAX, wait=0.6)
+        top = self.read_qty()
+        if top is None or n > top:
+            log(f"数量设成 {n} 失败：最大只能 {top}")
+            return False
+        if top - n <= n - 1:
+            self.tap_times(QTY_MINUS, top - n)
+        else:
+            self.g.click(*QTY_MIN, wait=0.4)
+            self.tap_times(QTY_PLUS, n - 1)
+        for _ in range(3):
+            cur = self.read_qty()
+            if cur == n:
+                return True
+            if cur is None:
+                break
+            self.tap_times(QTY_PLUS if cur < n else QTY_MINUS, abs(n - cur))
+        log(f"数量设成 {n} 失败，读到 {cur}")
         return False
 
     def read_ingredients(self) -> list[tuple[float, int]]:
@@ -192,11 +217,12 @@ class Kitchen:
         return out
 
     def possible(self) -> tuple[int, list[tuple[float, int]]]:
+        """返回 (可做数量, 食材)；读取失败时可做数量为 -1（不能当成缺料）。"""
         if not self.set_qty(1):
-            return 0, []
+            return -1, []
         ing = self.read_ingredients()
         if not ing:
-            return 0, []
+            return -1, []
         return int(min(have // need for have, need in ing)), ing
 
     def free_slots(self) -> int:
@@ -253,21 +279,34 @@ class CookDaily(CustomAction):
             log("没有找到加星料理")
             return False
 
+        unreadable = [d.name for d in dishes if d.possible < 0]
+        if unreadable:
+            log(f"读不出可做数量: {'、'.join(unreadable)}，为避免做错料理，停止本次烹饪")
+            return False
+
         golds = sorted([d for d in dishes if d.rarity == "gold"], key=lambda d: not d.arrow)
         blues = [d for d in dishes if d.rarity == "blue"]
         missing = [d for d in golds if d.possible == 0]
 
-        gold_made = 0
         for d in golds:
-            if d.possible == 0 or not k.select(d):
+            if d.possible == 0:
                 continue
+            if not k.select(d):
+                log(f"选不中 {d.name}，为避免做错料理，停止本次烹饪")
+                return False
             can, _ = k.possible()
+            if can < 0:
+                log(f"读不出 {d.name} 的可做数量，停止本次烹饪")
+                return False
             target = max(1, math.floor(can * ratio)) if can else 0
             log(f"{d.name}: 可做 {can}，按 {ratio:.0%} 做 {target}")
-            if target:
-                gold_made += k.produce(target, batch_max, keep_for_blue if blues else 0)
+            if target and k.produce(target, batch_max, keep_for_blue if blues else 0) == 0 \
+                    and k.free_slots() > (keep_for_blue if blues else 0):
+                log(f"{d.name} 排产失败（不是缺料），为避免做错料理，停止本次烹饪")
+                return False
 
-        if gold_made == 0:
+        # 只有所有金色料理都确实缺料（可做数量为 0）时才做兜底料理
+        if golds and all(d.possible == 0 for d in golds):
             fb = next((d for d in dishes if fallback in d.name), None)
             log(f"金色料理都做不了，做兜底料理 {fb.name if fb else fallback}")
             if fb and k.select(fb):
@@ -278,9 +317,12 @@ class CookDaily(CustomAction):
         for d in blues:
             if not k.select(d):
                 continue
+            if k.free_slots() == 0:
+                log("排队槽已满，蓝色料理留到下次")
+                break
             can, _ = k.possible()
             log(f"{d.name}: 可做 {can}")
-            if can:
+            if can > 0:
                 k.produce(can, batch_max, 0)
 
         if missing:

@@ -37,6 +37,15 @@
         "target": [1222, 162, 30, 30],
         "post_delay": 1500
     },
+    "Common_CloseLevelUp": {
+        "desc": "关闭「〇〇レベルアップ」弹窗（如农园升级）：点弹窗下方空白处",
+        "recognition": "OCR",
+        "expected": "レベルアップ",
+        "roi": [480, 225, 320, 30],
+        "action": "Click",
+        "target": [560, 600, 160, 40],
+        "post_delay": 1500
+    },
     "Common_HudOpenMenu": {
         "desc": "野外 HUD（左下「Enter」）→ 按 ESC 打开菜单（菜单是单独场景，会有加载）",
         "recognition": "OCR",
@@ -67,6 +76,7 @@
             "[JumpBack]Common_Reconnect",
             "Common_AtHud",
             "[JumpBack]Common_CloseObtain",
+            "[JumpBack]Common_CloseLevelUp",
             "[JumpBack]Common_MenuToHud"
         ],
         "timeout": 60000

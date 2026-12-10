@@ -1,9 +1,14 @@
 {
     // 烹饪：ESC 菜单 → 農園本部 → 领篮子（各一次）→ 設備管理 → NO.29 調理場 → CookDaily（agent）→ 退出
     "Cook": {
-        "desc": "任务入口（野外 HUD 或 ESC 菜单）",
+        "desc": "任务入口（野外 HUD、ESC 菜单或已在農園本部）",
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseItemsPopup",
+            "[JumpBack]Common_CloseLevelUp",
+            "Cook_Basket1",
+            "Cook_Basket2",
+            "Cook_OpenFacility",
             "Cook_OpenFarm",
             "[JumpBack]Common_CloseObtain",
             "[JumpBack]Common_HudOpenMenu"
@@ -21,6 +26,7 @@
         "next": [
             "[JumpBack]Common_Reconnect",
             "[JumpBack]Common_CloseItemsPopup",
+            "[JumpBack]Common_CloseLevelUp",
             "Cook_Basket1",
             "Cook_Basket2",
             "Cook_OpenFacility",
@@ -40,6 +46,7 @@
         "next": [
             "[JumpBack]Common_Reconnect",
             "[JumpBack]Common_CloseItemsPopup",
+            "[JumpBack]Common_CloseLevelUp",
             "Cook_Basket2",
             "Cook_OpenFacility"
         ]
@@ -56,6 +63,7 @@
         "next": [
             "[JumpBack]Common_Reconnect",
             "[JumpBack]Common_CloseItemsPopup",
+            "[JumpBack]Common_CloseLevelUp",
             "Cook_Basket1",
             "Cook_OpenFacility"
         ]

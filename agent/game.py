@@ -53,6 +53,10 @@ class Game:
         self.ctrl.post_swipe(int(x1), int(y1), int(x2), int(y2), duration).wait()
         time.sleep(wait)
 
+    def key(self, vk: int, wait: float = 0.3) -> None:
+        self.ctrl.post_click_key(vk).wait()
+        time.sleep(wait)
+
     def input_text(self, text: str, wait: float = 0.8) -> None:
         self.ctrl.post_input_text(text).wait()
         time.sleep(wait)
