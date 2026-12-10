@@ -1,0 +1,63 @@
+{
+    // 刷体力：ESC 菜单 → 依頼 → デイリー依頼 →「装備獲得」→ EquipDungeons（各打一半，F1 自动战斗）→ 回野外
+    "Dungeon": {
+        "desc": "任务入口（野外 HUD、ESC 菜单、依頼或デイリー依頼界面）",
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "DG_Equip",
+            "DG_OpenDaily",
+            "DG_OpenIrai",
+            "[JumpBack]Common_CloseObtain",
+            "[JumpBack]Common_HudOpenMenu"
+        ],
+        "timeout": 60000
+    },
+    "DG_OpenIrai": {
+        "desc": "ESC 菜单（底部「ヘルプ」）→ 右下「依頼」（文字上叠着花体字，OCR 读不出来，点固定位置）",
+        "recognition": "OCR",
+        "expected": "ヘルプ",
+        "roi": [60, 645, 150, 45],
+        "action": "Click",
+        "target": [1080, 560, 120, 30],
+        "post_delay": 4000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "DG_OpenDaily",
+            "DG_OpenIrai"
+        ],
+        "timeout": 30000
+    },
+    "DG_OpenDaily": {
+        "desc": "依頼 → 「デイリー依頼」卡片",
+        "recognition": "OCR",
+        "expected": "^依頼$",
+        "roi": [55, 18, 80, 28],
+        "action": "Click",
+        "target": [830, 450, 300, 90],
+        "post_delay": 4000,
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "DG_Equip",
+            "DG_OpenDaily"
+        ],
+        "timeout": 30000
+    },
+    "DG_Equip": {
+        "desc": "デイリー依頼 →「装備獲得」页刷指定副本",
+        "recognition": "OCR",
+        "expected": "^デイリー依頼$",
+        "roi": [55, 18, 140, 28],
+        "action": "Custom",
+        "custom_action": "EquipDungeons",
+        "custom_action_param": {
+            "quests": ["烈炎の加護", "厚岩の重盾"],
+            "cost": 40,
+            "battle_timeout": 420,
+            "dry_run": false
+        },
+        "next": [
+            "[JumpBack]Common_Reconnect",
+            "Common_BackToHud"
+        ]
+    }
+}
