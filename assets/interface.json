@@ -5,8 +5,8 @@
     "name": "MaaAzurePromilia",
     "description": "《蓝色星原》(アズールプロミリア) PC 客户端全自动日常工具。",
     "license": "MIT",
-    // 截图会被 MaaFramework 缩放到 1280×720 再识别，所以任何 16:9 分辨率都可以（坐标按 720p 写）
-    "welcome": "使用前请把游戏设为 16:9 的窗口模式（如 1280×720、1920×1080），并以管理员身份运行本程序。",
+    // 坐标按 1280×720 写（MaaFramework 会把截图缩放到 720p，其他 16:9 分辨率理论上也能用）
+    "welcome": "使用前请把游戏设为 1280×720 窗口模式，并以管理员身份运行本程序。",
     // 填写项目地址和版本号可实现自动更新功能
     "github": "https://github.com/mingqin323/MaaAzurePromilia",
     "version": "0.1.0",
