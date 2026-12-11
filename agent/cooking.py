@@ -364,8 +364,12 @@ class Kitchen:
     def max_qty(self) -> int | None:
         """点 MAX 读出当前能排的最大数量（受材料和单批上限限制），再点回 MIN。"""
         self.locate_qty_row()
-        self.g.click(*self._qty(QTY_MAX[0]), wait=0.6)
-        top = self.read_qty()
+        top = None
+        for wait in (0.6, 1.2):   # 刚进设施时第一次点 MAX 偶尔没生效（读到 1），再点一次
+            self.g.click(*self._qty(QTY_MAX[0]), wait=wait)
+            top = self.read_qty()
+            if top is not None and top > 1:
+                break
         self.g.click(*self._qty(QTY_MIN[0]), wait=0.4)
         return top
 

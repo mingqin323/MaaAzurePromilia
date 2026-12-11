@@ -6,6 +6,7 @@ from workshop import WorkshopDaily
 from dungeon import EquipDungeons
 from close_game import CloseGame
 from orders import OrderBoard
+from facility import FindFacility
 
 CUSTOM_ACTIONS = {
     "MillDaily": MillDaily,
@@ -17,6 +18,7 @@ CUSTOM_ACTIONS = {
     "EquipDungeons": EquipDungeons,
     "CloseGame": CloseGame,
     "OrderBoard": OrderBoard,
+    "FindFacility": FindFacility,
 }
 
 CUSTOM_RECOGNITIONS: dict = {}
