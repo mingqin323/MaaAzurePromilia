@@ -417,7 +417,7 @@ class MillDaily(CustomAction):
     做不了的（灰色卡片）追溯红字原料，缺的作物交给 Cook_AddSeeds 补种。
 
     custom_action_param:
-    {"skip": ["塩", "金麦粉"], "per_item": 50, "max_wait": 300, "dry_run": false}
+    {"skip": ["塩"], "per_item": 9999, "max_wait": 300, "dry_run": false}
 
     生产耗时写进 Cook_MillWait 的 pre_delay，等完再「一括受け取り」后去調理場。
     调用前提：已在製粉所界面。
@@ -429,7 +429,7 @@ class MillDaily(CustomAction):
         if isinstance(skip_raw, str):   # MFA 选项里填的是「塩,金麦粉」这样的字符串
             skip_raw = re.split(r"[,，、\s]+", skip_raw)
         skip = [norm(s) for s in skip_raw if s and s.strip()]
-        per_item = int(param.get("per_item", 50))
+        per_item = int(param.get("per_item", 9999))   # 默认不限，一批按 MAX
         max_wait = int(param.get("max_wait", 300))
         k = Kitchen(Game(context))
         k.dry_run = bool(param.get("dry_run", False))
@@ -444,6 +444,7 @@ class MillDaily(CustomAction):
         crops: list[str] = []
         wait_s = 0
         done: set[str] = set()
+        leftover: dict[str, str] = {}   # 卡片文字 → 全名：做了一批后还能继续做的
         for _ in range(len(cards) + 3):
             if k.g.stopping():
                 break
@@ -465,7 +466,10 @@ class MillDaily(CustomAction):
                 log(f"读不出 {name} 的可做数量，跳过")
                 continue
             if can > 0:
-                n = min(can, per_item)
+                if k.free_slots() == 0 and not k.dry_run:
+                    log(f"{name}: 可做 {can}，但排队槽已满，留到下次")
+                    continue
+                n = min(can, per_item, k.max_qty() or per_item)   # 一批按 MAX（游戏的单批上限）
                 log(f"{name}: 可做 {can}，做 {n}")
                 if k.set_qty(n):
                     wait_s = max(wait_s, k.time_seconds())
@@ -473,6 +477,8 @@ class MillDaily(CustomAction):
                         log(f"[dry_run] 生产 {name} ×{n}")
                     elif not k.start(n):
                         log(f"{name} 没能开始生产")
+                    elif can > n:
+                        leftover[t.text] = name
                 continue
             # 灰色：原料不足 → 找出是哪种作物
             for red in list(k.red_texts):
@@ -484,6 +490,29 @@ class MillDaily(CustomAction):
                 else:
                     log(f"{name} 缺原料 {raw or '?'}，来源 {src}，无法自动处理")
                 k.close_source_popups()
+
+        # 还有空槽：给还能继续做的配方再加批（每批仍按 MAX）
+        for _ in range(4):
+            if not leftover or k.dry_run or k.free_slots() == 0 or k.g.stopping():
+                break
+            text, name = next(iter(leftover.items()))
+            card = next((c for c in k.g.ocr(MILL_GRID_ROI) if c.text == text), None)
+            if card is None:
+                leftover.pop(text)
+                continue
+            k.g.click(card.cx, card.cy, wait=1.3)
+            can, _ = k.possible()
+            if can <= 0 or k.panel_name() != name:
+                leftover.pop(text)
+                continue
+            n = min(can, per_item, k.max_qty() or per_item)
+            if k.set_qty(n) and k.start(n):
+                log(f"{name}: 空槽加批 ×{n}")
+                wait_s = max(wait_s, k.time_seconds())
+                if can <= n:
+                    leftover.pop(text)
+            else:
+                leftover.pop(text)
 
         crops = sorted(set(c for c in crops if c))
         wait_ms = min(wait_s + 5, max_wait) * 1000 if wait_s else 0

@@ -138,5 +138,14 @@
         "expected": "サプライズ",
         "roi": [80, 320, 300, 70],
         "post_delay": 4000
+    },
+    "Common_CloseFinance": {
+        "desc": "「出荷精算」之后每天首次出现的「財務報告」（今日の市場相場 / ニュース）→ 点右上角 X",
+        "recognition": "OCR",
+        "expected": "今日の市場相場|今日のニュース",
+        "roi": [460, 190, 420, 160],
+        "action": "Click",
+        "target": [1192, 108, 32, 32],
+        "post_delay": 2500
     }
 }

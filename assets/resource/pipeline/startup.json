@@ -7,6 +7,7 @@
         "next": [
             "[JumpBack]Common_Reconnect",
             "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_CloseFinance",
             "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_BackFromIrai",
             "StartUp_MainHud",
@@ -120,6 +121,7 @@
         "next": [
             "[JumpBack]Common_Reconnect",
             "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_CloseFinance",
             "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_BackFromIrai",
             "StartUp"

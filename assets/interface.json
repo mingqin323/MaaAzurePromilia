@@ -132,7 +132,7 @@
                 "Cook_InMill": {
                     "custom_action_param": {
                         "skip": "{skip}",
-                        "per_item": 50,
+                        "per_item": 9999,
                         "max_wait": 300,
                         "dry_run": false
                     }

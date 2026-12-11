@@ -10,6 +10,7 @@
         "next": [
             "[JumpBack]Common_Reconnect",
             "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_CloseFinance",
             "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_BackFromIrai",
             "[JumpBack]Common_CloseItemsPopup",
@@ -234,7 +235,7 @@
         "custom_action": "WorkshopDaily",
         "custom_action_param": {
             "phase": "materials",
-            "batch_max": 100,
+            "batch_max": 9999,
             "max_wait": 300,
             "dry_run": false
         },
@@ -377,7 +378,7 @@
         "custom_action": "WorkshopDaily",
         "custom_action_param": {
             "phase": "craft",
-            "batch_max": 100,
+            "batch_max": 9999,
             "dry_run": false
         },
         "next": [
@@ -432,6 +433,7 @@
         "next": [
             "[JumpBack]Common_Reconnect",
             "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_CloseFinance",
             "[JumpBack]Common_SurpriseToast",
             "WS_Sell",
             "WS_OpenSell"
@@ -511,6 +513,7 @@
         "next": [
             "[JumpBack]Common_Reconnect",
             "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_CloseFinance",
             "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_BackFromIrai",
             "Workshop"

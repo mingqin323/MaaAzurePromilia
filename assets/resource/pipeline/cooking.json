@@ -11,6 +11,7 @@
         "next": [
             "[JumpBack]Common_Reconnect",
             "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_CloseFinance",
             "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_BackFromIrai",
             "[JumpBack]Common_CloseItemsPopup",
@@ -223,7 +224,7 @@
         "custom_action": "MillDaily",
         "custom_action_param": {
             "skip": ["塩"],
-            "per_item": 50,
+            "per_item": 9999,
             "max_wait": 300,
             "dry_run": false
         },
@@ -356,7 +357,7 @@
         "custom_action": "CookDaily",
         "custom_action_param": {
             "gold_ratio": 1.0,
-            "batch_max": 50,
+            "batch_max": 9999,
             "keep_slots_for_satiety": 1,
             "dry_run": false
         },
@@ -555,6 +556,7 @@
         "next": [
             "[JumpBack]Common_Reconnect",
             "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_CloseFinance",
             "[JumpBack]Common_SurpriseToast",
             "Cook_SellGold",
             "Cook_OpenSell"
@@ -636,6 +638,7 @@
         "next": [
             "[JumpBack]Common_Reconnect",
             "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_CloseFinance",
             "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_BackFromIrai",
             "Cook"
