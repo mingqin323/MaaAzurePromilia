@@ -59,19 +59,29 @@
             "name": "农园烹饪",
             "entry": "Cook",
             "description": "领篮子 → 一括受け取り → 製粉所（除塩外能做的各做一批）→ 調理場（加星金色料理能做多少做多少，再做加星的非金色料理）→ 补种（缺料作物的种子换到種倉庫最前面）→ キボの食堂投喂 → 商品の売却（卖掉带↑标记的金色料理）",
-            "option": ["MillSkip", "CookSell"]
+            "option": [
+                "MillSkip",
+                "CookSell"
+            ]
         },
         {
             "name": "工作工房",
             "entry": "Workshop",
             "description": "一括受け取り → 工作工房「商品」页：所有加星商品金色优先、能做多少做多少（缺木炭去溶鉱炉、缺金属去精錬所做一批）→ 商品の売却（卖掉带↑标记的工艺品）",
-            "option": ["WorkshopOrders", "WorkshopSell"]
+            "option": [
+                "WorkshopOrders",
+                "WorkshopSell"
+            ]
         },
         {
             "name": "刷体力",
             "entry": "Dungeon",
-            "description": "デイリー依頼「装備獲得」：烈炎の加護 / 厚岩の重盾（难度 V）体力各打一半，进本后按 F1 自动战斗，结算后戻る",
-            "option": ["DungeonQuests"]
+            "description": "デイリー依頼：基本素材 / ボス挑戦 / 装備獲得 里勾选的副本，体力平均分；进本后按 F1 自动战斗，结算后戻る",
+            "option": [
+                "DungeonBasic",
+                "DungeonBoss",
+                "DungeonEquip"
+            ]
         },
         {
             "name": "领取奖励",
@@ -85,37 +95,212 @@
         }
     ],
     "option": {
-        "DungeonQuests": {
-            "type": "input",
-            "label": "要刷的装备副本",
-            "description": "デイリー依頼「装備獲得」里的副本名（难度自动选最高）。体力在两本之间按实际消耗各打一半；只想打一本就把第二个清空。",
-            "inputs": [
+        "DungeonBasic": {
+            "type": "checkbox",
+            "label": "刷体力：基本素材",
+            "description": "勾选要打的副本（每次至少 30 体力）。勾选的副本之间体力平均分，难度自动选最高，进本后按 F1 自动战斗。",
+            "cases": [
                 {
-                    "name": "quest1",
-                    "label": "副本 1",
-                    "default": "烈炎の加護",
-                    "pipeline_type": "string"
+                    "name": "銀の輝き",
+                    "label": "銀の輝き",
+                    "pipeline_override": {
+                        "DGQ_銀の輝き": {
+                            "enabled": true
+                        }
+                    }
                 },
                 {
-                    "name": "quest2",
-                    "label": "副本 2",
-                    "default": "厚岩の重盾",
-                    "pipeline_type": "string"
-                }
-            ],
-            "pipeline_override": {
-                "DG_Equip": {
-                    "custom_action_param": {
-                        "quests": [
-                            "{quest1}",
-                            "{quest2}"
-                        ],
-                        "cost": 40,
-                        "battle_timeout": 420,
-                        "dry_run": false
+                    "name": "結晶抽出",
+                    "label": "結晶抽出",
+                    "pipeline_override": {
+                        "DGQ_結晶抽出": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "千錘百錬",
+                    "label": "千錘百錬",
+                    "pipeline_override": {
+                        "DGQ_千錘百錬": {
+                            "enabled": true
+                        }
                     }
                 }
-            }
+            ],
+            "default_case": []
+        },
+        "DungeonBoss": {
+            "type": "checkbox",
+            "label": "刷体力：ボス挑戦",
+            "description": "勾选要打的副本（每次至少 30 体力）。勾选的副本之间体力平均分，难度自动选最高，进本后按 F1 自动战斗。",
+            "cases": [
+                {
+                    "name": "恐れなき戦場",
+                    "label": "恐れなき戦場",
+                    "pipeline_override": {
+                        "DGQ_恐れなき戦場": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "穏やかな雷鳴",
+                    "label": "穏やかな雷鳴",
+                    "pipeline_override": {
+                        "DGQ_穏やかな雷鳴": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "森に舞う幻夢",
+                    "label": "森に舞う幻夢",
+                    "pipeline_override": {
+                        "DGQ_森に舞う幻夢": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "凋落の挽歌",
+                    "label": "凋落の挽歌",
+                    "pipeline_override": {
+                        "DGQ_凋落の挽歌": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "深巣の悪夢",
+                    "label": "深巣の悪夢",
+                    "pipeline_override": {
+                        "DGQ_深巣の悪夢": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "貪食の深淵",
+                    "label": "貪食の深淵",
+                    "pipeline_override": {
+                        "DGQ_貪食の深淵": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "灼熱の領域",
+                    "label": "灼熱の領域",
+                    "pipeline_override": {
+                        "DGQ_灼熱の領域": {
+                            "enabled": true
+                        }
+                    }
+                }
+            ],
+            "default_case": []
+        },
+        "DungeonEquip": {
+            "type": "checkbox",
+            "label": "刷体力：装備獲得",
+            "description": "勾选要打的副本（每次至少 40 体力）。勾选的副本之间体力平均分，难度自动选最高，进本后按 F1 自动战斗。",
+            "cases": [
+                {
+                    "name": "蒼雷の防護",
+                    "label": "蒼雷の防護",
+                    "pipeline_override": {
+                        "DGQ_蒼雷の防護": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "烈炎の加護",
+                    "label": "烈炎の加護",
+                    "pipeline_override": {
+                        "DGQ_烈炎の加護": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "常青の庇護",
+                    "label": "常青の庇護",
+                    "pipeline_override": {
+                        "DGQ_常青の庇護": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "急流の守護",
+                    "label": "急流の守護",
+                    "pipeline_override": {
+                        "DGQ_急流の守護": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "丘陵の境界",
+                    "label": "丘陵の境界",
+                    "pipeline_override": {
+                        "DGQ_丘陵の境界": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "大気の抱擁",
+                    "label": "大気の抱擁",
+                    "pipeline_override": {
+                        "DGQ_大気の抱擁": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "厚岩の重盾",
+                    "label": "厚岩の重盾",
+                    "pipeline_override": {
+                        "DGQ_厚岩の重盾": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "厳寒の防壁",
+                    "label": "厳寒の防壁",
+                    "pipeline_override": {
+                        "DGQ_厳寒の防壁": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "陽月の防衛",
+                    "label": "陽月の防衛",
+                    "pipeline_override": {
+                        "DGQ_陽月の防衛": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "急熾の障壁",
+                    "label": "急熾の障壁",
+                    "pipeline_override": {
+                        "DGQ_急熾の障壁": {
+                            "enabled": true
+                        }
+                    }
+                }
+            ],
+            "default_case": [
+                "烈炎の加護",
+                "厚岩の重盾"
+            ]
         },
         "MillSkip": {
             "type": "input",

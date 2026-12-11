@@ -1,5 +1,5 @@
 {
-    // 刷体力：ESC 菜单 → 依頼 → デイリー依頼 →「装備獲得」→ EquipDungeons（各打一半，F1 自动战斗）→ 回野外
+    // 刷体力：ESC 菜单 → 依頼 → デイリー依頼 → EquipDungeons（基本素材 / ボス挑戦 / 装備獲得里勾选的副本，体力平均分，F1 自动战斗）→ 回野外
     "Dungeon": {
         "on_error": ["Dungeon_Recover"],
         "desc": "任务入口（野外 HUD、ESC 菜单、依頼或デイリー依頼界面）",
@@ -51,15 +51,13 @@
     },
     "DG_Equip": {
         "on_error": ["Dungeon_Recover"],
-        "desc": "デイリー依頼 →「装備獲得」页刷指定副本",
+        "desc": "デイリー依頼：刷 MFA 里勾选的副本",
         "recognition": "OCR",
         "expected": "^デイリー依頼$",
         "roi": [55, 18, 140, 28],
         "action": "Custom",
         "custom_action": "EquipDungeons",
         "custom_action_param": {
-            "quests": ["烈炎の加護", "厚岩の重盾"],
-            "cost": 40,
             "battle_timeout": 420,
             "dry_run": false
         },
@@ -82,5 +80,87 @@
             "[JumpBack]Common_BackFromIrai",
             "Dungeon"
         ]
+    },
+
+    // ---------- 副本开关（MFA「刷体力」选项打开）----------
+    "DGQ_銀の輝き": {
+        "desc": "开关：基本素材「銀の輝き」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_結晶抽出": {
+        "desc": "开关：基本素材「結晶抽出」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_千錘百錬": {
+        "desc": "开关：基本素材「千錘百錬」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_恐れなき戦場": {
+        "desc": "开关：ボス挑戦「恐れなき戦場」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_穏やかな雷鳴": {
+        "desc": "开关：ボス挑戦「穏やかな雷鳴」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_森に舞う幻夢": {
+        "desc": "开关：ボス挑戦「森に舞う幻夢」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_凋落の挽歌": {
+        "desc": "开关：ボス挑戦「凋落の挽歌」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_深巣の悪夢": {
+        "desc": "开关：ボス挑戦「深巣の悪夢」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_貪食の深淵": {
+        "desc": "开关：ボス挑戦「貪食の深淵」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_灼熱の領域": {
+        "desc": "开关：ボス挑戦「灼熱の領域」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_蒼雷の防護": {
+        "desc": "开关：装備獲得「蒼雷の防護」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_烈炎の加護": {
+        "desc": "开关：装備獲得「烈炎の加護」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_常青の庇護": {
+        "desc": "开关：装備獲得「常青の庇護」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_急流の守護": {
+        "desc": "开关：装備獲得「急流の守護」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_丘陵の境界": {
+        "desc": "开关：装備獲得「丘陵の境界」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_大気の抱擁": {
+        "desc": "开关：装備獲得「大気の抱擁」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_厚岩の重盾": {
+        "desc": "开关：装備獲得「厚岩の重盾」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_厳寒の防壁": {
+        "desc": "开关：装備獲得「厳寒の防壁」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_陽月の防衛": {
+        "desc": "开关：装備獲得「陽月の防衛」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
+    },
+    "DGQ_急熾の障壁": {
+        "desc": "开关：装備獲得「急熾の障壁」（MFA 勾选后为 enabled，只给 EquipDungeons 读取，不会被执行）",
+        "enabled": false
     }
 }
