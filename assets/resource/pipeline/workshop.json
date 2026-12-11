@@ -9,6 +9,9 @@
         "desc": "任务入口（野外 HUD、ESC 菜单或已在農園本部 / 設備管理 / 工作工房）",
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_BackFromIrai",
             "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_CloseLevelUp",
             "WS_InShop",
@@ -39,6 +42,7 @@
         "post_delay": 4000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_CloseLevelUp",
             "WS_OpenOrders",
@@ -59,6 +63,7 @@
         "post_delay": 3500,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_Orders",
             "WS_OpenFacility"
         ],
@@ -78,6 +83,7 @@
         },
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_CloseOrders"
         ]
     },
@@ -92,6 +98,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_OpenFacility",
             "WS_CloseOrders"
         ],
@@ -108,6 +115,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_CollectAll",
             "WS_Find",
             "WS_FindByNo",
@@ -129,6 +137,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_CloseLevelUp",
             "WS_Find",
@@ -151,6 +160,7 @@
         "post_delay": 1500,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_Find",
             "WS_FindByNo",
             "WS_FindByLeft",
@@ -168,6 +178,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_InShop",
             "WS_Find",
             "WS_FindByNo",
@@ -186,6 +197,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_InShop",
             "WS_Find",
             "WS_FindByNo",
@@ -204,6 +216,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_InShop",
             "WS_Find",
             "WS_FindByNo",
@@ -226,6 +239,7 @@
             "dry_run": false
         },
         "next": [
+            "[JumpBack]Common_SurpriseToast",
             "WS_MatWait"
         ]
     },
@@ -235,6 +249,7 @@
         "pre_delay": 0,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_Craft",
             "WS_ReExit"
         ]
@@ -250,6 +265,7 @@
         "post_delay": 2500,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_ReCollect",
             "WS_ReExit"
         ],
@@ -267,6 +283,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_CloseLevelUp",
             "WS_ReFind",
@@ -289,6 +306,7 @@
         "post_delay": 1500,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_ReFind",
             "WS_ReFindByNo",
             "WS_ReFindByLeft",
@@ -305,6 +323,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_Craft",
             "WS_ReFind",
             "WS_ReFindByNo",
@@ -322,6 +341,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_Craft",
             "WS_ReFind",
             "WS_ReFindByNo",
@@ -339,6 +359,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_Craft",
             "WS_ReFind",
             "WS_ReFindByNo",
@@ -361,6 +382,7 @@
         },
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_ExitShop"
         ]
     },
@@ -375,6 +397,7 @@
         "post_delay": 2500,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_ExitFacility",
             "WS_ExitShop"
         ],
@@ -391,6 +414,7 @@
         "post_delay": 2500,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_OpenSell",
             "WS_ExitFacility"
         ],
@@ -407,6 +431,8 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_SurpriseToast",
             "WS_Sell",
             "WS_OpenSell"
         ],
@@ -427,6 +453,7 @@
         },
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_CloseSell"
         ]
     },
@@ -441,6 +468,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_ExitFarm",
             "WS_CloseSell"
         ],
@@ -457,6 +485,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "WS_Done",
             "WS_ExitFarm"
         ],
@@ -469,6 +498,7 @@
         "expected": "ヘルプ",
         "roi": [60, 645, 150, 45],
         "next": [
+            "[JumpBack]Common_SurpriseToast",
             "Common_BackToHud"
         ]
     },
@@ -480,6 +510,9 @@
         "pre_delay": 5000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_BackFromIrai",
             "Workshop"
         ]
     }

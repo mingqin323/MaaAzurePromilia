@@ -5,6 +5,9 @@
         "desc": "任务入口（野外 HUD、ESC 菜单、依頼或デイリー依頼界面）",
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_BackFromIrai",
             "DG_Equip",
             "DG_OpenDaily",
             "DG_OpenIrai",
@@ -72,6 +75,9 @@
         "pre_delay": 5000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_BackFromIrai",
             "Dungeon"
         ]
     }

@@ -6,6 +6,9 @@
         "desc": "任务入口",
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_BackFromIrai",
             "Reward_Mail_Open",
             "[JumpBack]Common_CloseObtain",
             "[JumpBack]Common_HudOpenMenu"
@@ -369,6 +372,9 @@
         "pre_delay": 5000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_BackFromIrai",
             "Reward"
         ]
     }

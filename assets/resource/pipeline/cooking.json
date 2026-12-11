@@ -10,6 +10,9 @@
         "desc": "任务入口（野外 HUD、ESC 菜单或已在農園本部 / 設備管理 / 製粉所 / 調理場）",
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_BackFromIrai",
             "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_CloseLevelUp",
             "Cook_InMill",
@@ -40,6 +43,7 @@
         "post_delay": 4000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_CloseLevelUp",
             "Cook_Basket1",
@@ -61,6 +65,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_CloseLevelUp",
             "Cook_Basket2",
@@ -79,6 +84,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_CloseLevelUp",
             "Cook_Basket1",
@@ -96,6 +102,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_CollectAll",
             "Cook_FindMill",
             "Cook_FindMillByNo",
@@ -117,6 +124,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_CloseLevelUp",
             "Cook_FindMill",
@@ -141,6 +149,7 @@
         "post_delay": 1500,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_FindMill",
             "Cook_FindMillByNo",
             "Cook_FindMillByRight",
@@ -158,6 +167,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_InMill",
             "Cook_FindMill",
             "Cook_FindMillByNo",
@@ -176,6 +186,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_InMill",
             "Cook_FindMill",
             "Cook_FindMillByNo",
@@ -194,6 +205,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_InMill",
             "Cook_FindMill",
             "Cook_FindMillByNo",
@@ -217,6 +229,7 @@
         },
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_ExitMill"
         ]
     },
@@ -231,6 +244,7 @@
         "post_delay": 2500,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_MillWait",
             "Cook_ExitMill"
         ],
@@ -245,6 +259,7 @@
         "pre_delay": 0,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_CollectAfterMill",
             "Cook_FindKitchen",
             "Cook_FindKitchenByRight",
@@ -264,6 +279,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_CloseLevelUp",
             "Cook_FindKitchen",
@@ -288,6 +304,7 @@
         "post_delay": 1500,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_FindKitchen",
             "Cook_FindKitchenByRight",
             "Cook_ScrollFacility"
@@ -304,6 +321,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_InKitchen",
             "Cook_FindKitchen",
             "Cook_FindKitchenByRight"
@@ -321,6 +339,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_InKitchen",
             "Cook_FindKitchen",
             "Cook_FindKitchenByRight"
@@ -343,6 +362,7 @@
         },
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_ExitKitchen"
         ]
     },
@@ -357,6 +377,7 @@
         "post_delay": 2500,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_ExitFacility",
             "Cook_ExitKitchen"
         ],
@@ -373,6 +394,7 @@
         "post_delay": 2500,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_OpenHatake",
             "Cook_ExitFacility"
         ],
@@ -391,6 +413,7 @@
         "post_delay": 3500,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_OpenSeeds",
             "Cook_OpenHatake"
         ],
@@ -407,6 +430,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_AddSeeds",
             "Cook_OpenSeeds"
         ],
@@ -426,6 +450,7 @@
         },
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_CloseSeeds"
         ]
     },
@@ -440,6 +465,7 @@
         "post_delay": 2500,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_CloseHatake",
             "Cook_CloseSeeds"
         ],
@@ -456,6 +482,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_OpenCanteen",
             "Cook_CloseHatake"
         ],
@@ -474,6 +501,7 @@
         "post_delay": 3500,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_FeedCanteen",
             "Cook_OpenCanteen"
         ],
@@ -492,6 +520,7 @@
         },
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_CloseCanteen"
         ]
     },
@@ -506,6 +535,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_OpenSell",
             "Cook_CloseCanteen"
         ],
@@ -524,6 +554,8 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_SellGold",
             "Cook_OpenSell"
         ],
@@ -544,6 +576,7 @@
         },
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_CloseSell"
         ]
     },
@@ -558,6 +591,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_ExitFarm",
             "Cook_CloseSell"
         ],
@@ -576,6 +610,7 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_SurpriseToast",
             "Cook_Done",
             "Cook_ExitFarm"
         ],
@@ -588,6 +623,7 @@
         "expected": "ヘルプ",
         "roi": [60, 645, 150, 45],
         "next": [
+            "[JumpBack]Common_SurpriseToast",
             "Common_BackToHud"
         ]
     },
@@ -599,6 +635,9 @@
         "pre_delay": 5000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_BackFromIrai",
             "Cook"
         ]
     }

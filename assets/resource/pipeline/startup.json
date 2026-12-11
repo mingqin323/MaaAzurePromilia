@@ -6,6 +6,9 @@
         "desc": "任务入口：在标题、加载、ESC 菜单之间循环，直到回到野外 HUD",
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_BackFromIrai",
             "StartUp_MainHud",
             "StartUp_Notice",
             "StartUp_Maintenance",
@@ -116,6 +119,9 @@
         "pre_delay": 5000,
         "next": [
             "[JumpBack]Common_Reconnect",
+            "[JumpBack]Common_CloseShipping",
+            "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_BackFromIrai",
             "StartUp"
         ]
     }

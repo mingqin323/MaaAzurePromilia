@@ -114,12 +114,29 @@
         "post_delay": 3000
     },
     "Common_BackFromIrai": {
-        "desc": "停在依頼 / デイリー依頼 / シングル挑戦界面时点右上角返回",
+        "desc": "停在依頼 / デイリー依頼 / シングル挑戦 / 危機討伐界面时点右上角返回",
         "recognition": "OCR",
-        "expected": "^(依頼|デイリー依頼|シングル挑戦)$",
+        "expected": "^(依頼|デイリー依頼|シングル挑戦|危機討伐)$",
         "roi": [50, 15, 170, 32],
         "action": "Click",
         "target": [1230, 15, 30, 30],
         "post_delay": 3000
+    },
+    "Common_CloseShipping": {
+        "desc": "每天第一次打开商品の売却时的「出荷精算」（昨日收入统计）→ 点「確認」",
+        "recognition": "OCR",
+        "expected": "出荷精算",
+        "roi": [280, 150, 220, 45],
+        "action": "Click",
+        "target": [500, 568, 286, 40],
+        "post_delay": 2500
+    },
+    "Common_SurpriseToast": {
+        "desc": "左侧滑出的「サプライズ」限时活动通知条会挡住格子，点到就会跳进危機討伐：等它消失",
+        "max_hit": 8,
+        "recognition": "OCR",
+        "expected": "サプライズ",
+        "roi": [80, 320, 300, 70],
+        "post_delay": 4000
     }
 }
