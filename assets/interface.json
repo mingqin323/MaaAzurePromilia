@@ -92,9 +92,117 @@
             "name": "关闭游戏",
             "entry": "CloseGame",
             "description": "收尾：先正常关闭游戏，30 秒内没退出就强制结束；同时关闭启动器"
+        },
+        {
+            "name": "常驻调度",
+            "entry": "Scheduler",
+            "description": "一直挂着：每隔一段时间、且键鼠闲置够久时，自动跑一轮勾选的任务（农园烹饪 → 工作工房 → 刷体力 → 领取奖励）。游戏闪退或被关掉会自动重新启动。锁屏时不跑。点「停止」结束。请单独勾选这一项运行，下面的选项和单独任务里的是分开设置的。",
+            "option": [
+                "SchedJobs",
+                "SchedTiming",
+                "SchedCloseAfter",
+                "MillSkip",
+                "CookSell",
+                "WorkshopOrders",
+                "WorkshopSell",
+                "DungeonBasic",
+                "DungeonBoss",
+                "DungeonEquip"
+            ]
         }
     ],
     "option": {
+        "SchedJobs": {
+            "type": "checkbox",
+            "label": "常驻调度：每轮要做的",
+            "cases": [
+                {
+                    "name": "农园烹饪",
+                    "pipeline_override": {
+                        "SCH_Cook": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "工作工房",
+                    "pipeline_override": {
+                        "SCH_Workshop": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "刷体力",
+                    "pipeline_override": {
+                        "SCH_Dungeon": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "领取奖励",
+                    "pipeline_override": {
+                        "SCH_Reward": {
+                            "enabled": true
+                        }
+                    }
+                }
+            ],
+            "default_case": [
+                "农园烹饪",
+                "工作工房",
+                "刷体力",
+                "领取奖励"
+            ]
+        },
+        "SchedTiming": {
+            "type": "input",
+            "label": "常驻调度：时间",
+            "description": "间隔：两轮开始时间相隔多少分钟（最少 10）。闲置：键盘鼠标多少分钟没动才开始一轮，填 0 表示不检测（专用电脑）。",
+            "inputs": [
+                {
+                    "name": "interval",
+                    "label": "间隔（分钟）",
+                    "default": "120",
+                    "pipeline_type": "int"
+                },
+                {
+                    "name": "idle",
+                    "label": "闲置（分钟）",
+                    "default": "10",
+                    "pipeline_type": "int"
+                }
+            ],
+            "pipeline_override": {
+                "Scheduler": {
+                    "custom_action_param": {
+                        "interval_minutes": "{interval}",
+                        "idle_minutes": "{idle}",
+                        "max_cycles": 0
+                    }
+                }
+            }
+        },
+        "SchedCloseAfter": {
+            "type": "switch",
+            "label": "常驻调度：每轮跑完关闭游戏",
+            "description": "关闭后下一轮会重新启动游戏（多花一两分钟）",
+            "default_case": "No",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "SCH_CloseAfter": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No"
+                }
+            ]
+        },
         "DungeonBasic": {
             "type": "checkbox",
             "label": "刷体力：基本素材",

@@ -7,6 +7,7 @@ from dungeon import EquipDungeons
 from close_game import CloseGame
 from orders import OrderBoard
 from facility import FindFacility
+from scheduler import Scheduler
 
 CUSTOM_ACTIONS = {
     "MillDaily": MillDaily,
@@ -19,6 +20,7 @@ CUSTOM_ACTIONS = {
     "CloseGame": CloseGame,
     "OrderBoard": OrderBoard,
     "FindFacility": FindFacility,
+    "Scheduler": Scheduler,
 }
 
 CUSTOM_RECOGNITIONS: dict = {}

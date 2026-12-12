@@ -1,0 +1,30 @@
+{
+    // 常驻调度：一直挂着，到点且键鼠闲置时自动跑一轮（农园烹饪 → 工作工房 → 刷体力 → 领取奖励）
+    "Scheduler": {
+        "desc": "常驻调度入口",
+        "action": "Custom",
+        "custom_action": "Scheduler",
+        "custom_action_param": {
+            "interval_minutes": 120,
+            "idle_minutes": 10,
+            "max_cycles": 0
+        }
+    },
+    // 每轮要做的（MFA 选项「常驻调度：每轮要做的」打开）
+    "SCH_Cook": {
+        "enabled": false
+    },
+    "SCH_Workshop": {
+        "enabled": false
+    },
+    "SCH_Dungeon": {
+        "enabled": false
+    },
+    "SCH_Reward": {
+        "enabled": false
+    },
+    // 每轮跑完关闭游戏（下一轮再重新启动）
+    "SCH_CloseAfter": {
+        "enabled": false
+    }
+}
