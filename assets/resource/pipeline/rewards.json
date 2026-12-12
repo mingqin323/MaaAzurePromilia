@@ -9,8 +9,13 @@
             "[JumpBack]Common_CloseShipping",
             "[JumpBack]Common_CloseFinance",
             "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_CloseItemDetail",
+            "[JumpBack]Common_CloseMaterialPicker",
             "[JumpBack]Common_BackFromIrai",
             "Reward_Mail_Open",
+            "[JumpBack]Common_BackFromFarmSub",
+            "[JumpBack]Common_BackFromFacility",
+            "[JumpBack]Common_BackFromFarm",
             "[JumpBack]Common_CloseObtain",
             "[JumpBack]Common_HudOpenMenu"
         ],
@@ -388,6 +393,8 @@
             "[JumpBack]Common_CloseShipping",
             "[JumpBack]Common_CloseFinance",
             "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_CloseItemDetail",
+            "[JumpBack]Common_CloseMaterialPicker",
             "[JumpBack]Common_BackFromIrai",
             "Reward"
         ]

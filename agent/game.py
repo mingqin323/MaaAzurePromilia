@@ -14,6 +14,10 @@ from maa.context import Context
 OCR_NODE = "Agent_OCR"
 MATCH_NODE = "Agent_Match"
 
+# 物品详情弹窗右上角的 X 按钮。不用左上角「所持数」判断：灰色小字，OCR 会随持有数不同而漏检
+DETAIL_X = "common/detail_close.png"
+DETAIL_X_ROI = [1025, 210, 57, 50]
+
 
 @dataclass
 class Text:
@@ -111,6 +115,18 @@ class Game:
                 return t
             time.sleep(0.8)
         return None
+
+    # ---------- 物品详情弹窗 ----------
+    def detail_open(self) -> bool:
+        return bool(self.match(DETAIL_X, DETAIL_X_ROI, threshold=0.7))
+
+    def wait_detail(self, timeout: float) -> bool:
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline and not self.stopping():
+            if self.detail_open():
+                return True
+            time.sleep(0.4)
+        return False
 
     # ---------- 颜色 ----------
     @staticmethod

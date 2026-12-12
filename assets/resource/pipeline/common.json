@@ -46,6 +46,25 @@
         "target": [560, 600, 160, 40],
         "post_delay": 1500
     },
+    "Common_CloseItemDetail": {
+        "desc": "关闭物品详情弹窗（认右上角固定位置的 X 按钮；左上角「所持数」是灰色小字，OCR 会漏检）",
+        "recognition": "TemplateMatch",
+        "template": "common/detail_close.png",
+        "threshold": 0.7,
+        "roi": [1025, 210, 57, 50],
+        "action": "Click",
+        "target": [1044, 226, 18, 18],
+        "post_delay": 1500
+    },
+    "Common_CloseMaterialPicker": {
+        "desc": "关闭「使用する素材」选择弹窗：点右上角 X",
+        "recognition": "OCR",
+        "expected": "使用する素材",
+        "roi": [255, 185, 320, 32],
+        "action": "Click",
+        "target": [1044, 181, 18, 18],
+        "post_delay": 1500
+    },
     "Common_BackFromFarmSub": {
         "desc": "停在农园的子界面（畑小屋 / 種倉庫 / キボの食堂 / オーダーボード / 商品の売却）时点右上角 X 退回",
         "recognition": "OCR",
@@ -90,6 +109,8 @@
             "[JumpBack]Common_BackFromFarmSub",
             "[JumpBack]Common_BackFromFacility",
             "[JumpBack]Common_BackFromFarm",
+            "[JumpBack]Common_CloseItemDetail",
+            "[JumpBack]Common_CloseMaterialPicker",
             "[JumpBack]Common_BackFromIrai",
             "[JumpBack]Common_MenuToHud"
         ],

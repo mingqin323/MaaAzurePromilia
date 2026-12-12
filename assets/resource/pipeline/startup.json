@@ -9,12 +9,17 @@
             "[JumpBack]Common_CloseShipping",
             "[JumpBack]Common_CloseFinance",
             "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_CloseItemDetail",
+            "[JumpBack]Common_CloseMaterialPicker",
             "[JumpBack]Common_BackFromIrai",
             "StartUp_MainHud",
             "StartUp_Notice",
             "StartUp_Maintenance",
             "StartUp_TapClose",
             "StartUp_EscMenu",
+            "[JumpBack]Common_BackFromFarmSub",
+            "[JumpBack]Common_BackFromFacility",
+            "[JumpBack]Common_BackFromFarm",
             "StartUp_Title"
         ],
         "timeout": 300000
@@ -123,6 +128,8 @@
             "[JumpBack]Common_CloseShipping",
             "[JumpBack]Common_CloseFinance",
             "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_CloseItemDetail",
+            "[JumpBack]Common_CloseMaterialPicker",
             "[JumpBack]Common_BackFromIrai",
             "StartUp"
         ]

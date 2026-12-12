@@ -199,7 +199,8 @@ class WorkshopDaily(CustomAction):
         context.override_pipeline({
             "WS_MatWait": {
                 "pre_delay": wait_ms,
-                "next": ["[JumpBack]Common_Reconnect", "WS_ReExit" if wait_ms else "WS_Craft"],
+                "next": ["[JumpBack]Common_Reconnect", "[JumpBack]Common_CloseItemDetail",
+                         "[JumpBack]Common_CloseMaterialPicker", "WS_ReExit" if wait_ms else "WS_Craft"],
             },
         })
         return True

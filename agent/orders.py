@@ -48,24 +48,26 @@ class OrderBoard(CustomAction):
         NEEDS.clear()
         _NEEDS_AT = time.time()
 
-        handled: set[tuple[int, int]] = set()
+        # 看过的数量文字 (内容, cx, cy)。OCR 坐标会抖动几像素，按距离比较，否则同一张订单会被算两次
+        handled: list[tuple[str, int, int]] = []
         for _ in range(20):
             if g.stopping():
                 break
             counts = [t for t in g.ocr(BOARD_ROI) if COUNT_RE.match(t.text.replace(" ", ""))]
-            todo = [t for t in counts if (t.cx // 20, t.cy // 20) not in handled]
+            todo = [t for t in counts
+                    if not any(x == t.text and abs(cx - t.cx) < 40 and abs(cy - t.cy) < 40 for x, cx, cy in handled)]
             if not todo:
                 break
             t = todo[0]
-            handled.add((t.cx // 20, t.cy // 20))
+            handled.append((t.text, t.cx, t.cy))
             have, need = map(int, COUNT_RE.match(t.text.replace(" ", "")).groups())
             if have >= need:
-                self.deliver(g, t, dry)
-                handled.clear()   # 交付后卡片会变化，重新扫描
+                if self.deliver(g, t, dry):
+                    handled.clear()   # 交付后卡片会变化，重新扫描
                 continue
             # 不够：点物品图标看是什么、从哪来
             g.click(t.cx, t.y - 28, wait=1.5)
-            if not g.wait_text("所持", [255, 222, 70, 22], timeout=4):
+            if not g.wait_detail(4):
                 log(f"订单 {have}/{need}：打不开物品详情")
                 continue
             name = "".join(x.text for x in g.ocr([545, 240, 440, 34])).strip()
@@ -80,12 +82,15 @@ class OrderBoard(CustomAction):
         return True
 
     @staticmethod
-    def deliver(g: Game, t, dry: bool) -> None:
+    def deliver(g: Game, t, dry: bool) -> bool:
+        """点「納品」。一张订单可能要几种材料，只够其中一种时按钮是「素材が不足しています」，不点。"""
         btn = (t.cx, t.y + 58)
         label = "".join(x.text for x in g.ocr([t.cx - 95, t.y + 40, 190, 36]))
+        if "納品" not in label:
+            return False
         if dry:
             log(f"[dry_run] 会交付订单（按钮「{label}」）")
-            return
+            return False
         log(f"交付订单（按钮「{label}」）")
         g.click(*btn, wait=2.0)
         # 可能的确认框 / 奖励弹窗
@@ -99,3 +104,4 @@ class OrderBoard(CustomAction):
                 g.click(tap.cx, tap.cy, wait=1.5)
                 continue
             break
+        return True

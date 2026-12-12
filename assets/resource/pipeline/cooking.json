@@ -13,6 +13,8 @@
             "[JumpBack]Common_CloseShipping",
             "[JumpBack]Common_CloseFinance",
             "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_CloseItemDetail",
+            "[JumpBack]Common_CloseMaterialPicker",
             "[JumpBack]Common_BackFromIrai",
             "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_CloseLevelUp",
@@ -25,6 +27,7 @@
             "Cook_GoMill",
             "Cook_OpenFarm",
             "[JumpBack]Common_BackFromFarmSub",
+            "[JumpBack]Common_BackFromFacility",
             "[JumpBack]Common_CloseObtain",
             "[JumpBack]Common_HudOpenMenu"
         ],
@@ -531,6 +534,8 @@
             "[JumpBack]Common_CloseShipping",
             "[JumpBack]Common_CloseFinance",
             "[JumpBack]Common_SurpriseToast",
+            "[JumpBack]Common_CloseItemDetail",
+            "[JumpBack]Common_CloseMaterialPicker",
             "[JumpBack]Common_BackFromIrai",
             "Cook"
         ]
