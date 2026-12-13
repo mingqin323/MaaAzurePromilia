@@ -27,7 +27,8 @@
             "[JumpBack]Common_BackFromFarmSub",
             "[JumpBack]Common_BackFromFacility",
             "[JumpBack]Common_CloseObtain",
-            "[JumpBack]Common_HudOpenMenu"
+            "[JumpBack]Common_HudOpenMenu",
+            "[JumpBack]StartUp_Title"
         ],
         "timeout": 60000
     },

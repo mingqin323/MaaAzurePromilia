@@ -1,11 +1,16 @@
 """常驻调度：一直挂着，每隔一段时间、并且你没在用电脑时，自动跑一轮日常。
 
-为什么在 agent 里自己建 Tasker：
+为什么要自己建 Tasker：
 MFA 的控制器在开始任务时就绑定了游戏窗口句柄，游戏闪退 / 维护后重开，句柄就变了，MFA 那边无法重连。
-所以调度器在 agent 进程里自己加载资源、自己连窗口：游戏没了就重新拉起启动器，再连新的窗口。
+所以调度器自己加载资源、自己连窗口：游戏没了就重新拉起启动器，再连新的窗口。
+
+为什么要开子进程：
+agent 进程加载的是 MaaAgentServer，不支持创建 Resource / Tasker（MaaResourceCreate 未实现），
+所以 agent 里的 Scheduler 动作只负责启动本文件作子进程、转发日志和「停止」；Runner 在子进程里跑主循环。
+子进程的 stdin 连着 agent：agent 关闭它（停止）或 agent 自己退出，子进程都会停下。
 
 MFA 任务里的选项（製粉所跳过、出售开关、要刷的副本等）会改写若干节点；
-调度器从 MFA 的上下文读出这些节点的当前内容，原样转给自己的 Tasker，所以选项照样生效。
+Scheduler 动作从 MFA 的上下文读出这些节点的当前内容，原样交给子进程的 Tasker，所以选项照样生效。
 
 一轮的内容由开关节点 SCH_<入口名> 决定（MFA 选项「常驻调度：每轮要做的」打开）。
 """
@@ -17,6 +22,7 @@ import json
 import re
 import subprocess
 import sys
+import threading
 import time
 from ctypes import wintypes
 from datetime import datetime, timedelta
@@ -132,22 +138,70 @@ def option_nodes() -> set[str]:
 
 
 class Scheduler(CustomAction):
-    """custom_action_param:
+    """agent 里的入口：把参数和选项节点交给子进程，转发它的日志，MFA 点「停止」时让它停下。
+
+    custom_action_param:
     {"interval_minutes": 120,   # 两轮开始时间的间隔
      "idle_minutes": 10,        # 键鼠闲置这么久才开始一轮（0 = 不检测，专用机器用）
      "max_cycles": 0}           # 调试用：跑满几轮就结束（0 = 一直跑）
     """
 
-    def __init__(self):
-        super().__init__()
+    def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
+        nodes = {}
+        for n in option_nodes():
+            data = context.get_node_data(n)
+            if data:
+                nodes[n] = data
+        job = {"param": json.loads(argv.custom_action_param or "{}") or {}, "nodes": nodes}
+
+        proc = subprocess.Popen(
+            [sys.executable, "-u", str(Path(__file__).resolve())], cwd=str(resource_dir().parent),
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            text=True, encoding="utf-8", errors="replace", creationflags=0x08000000)
+
+        def forward():
+            for line in proc.stdout:
+                print(line.rstrip(), flush=True)
+
+        reader = threading.Thread(target=forward, daemon=True)
+        reader.start()
+        try:
+            proc.stdin.write(json.dumps(job) + "\n")
+            proc.stdin.flush()
+        except OSError:
+            pass   # 子进程已退出，原因在它的输出里
+        while proc.poll() is None and not context.tasker.stopping:
+            time.sleep(0.5)
+        try:
+            proc.stdin.close()   # 通知子进程停止
+        except OSError:
+            pass
+        try:
+            code = proc.wait(30)
+        except subprocess.TimeoutExpired:
+            log("调度器子进程 30 秒内没有停下，强制结束")
+            proc.kill()
+            code = proc.wait()
+        reader.join(5)
+        if code != 0:
+            log(f"调度器异常退出（{code}）")
+        return code == 0
+
+
+class Runner:
+    """子进程里的主循环。"""
+
+    def __init__(self, param: dict, nodes: dict, stop: threading.Event):
+        self.param = param
+        self.nodes = nodes
+        self.stop = stop
         self.res: Resource | None = None
         self.tasker: Tasker | None = None
         self.hwnd = None
-        self.mfa: Context | None = None
 
     # ---------- 基础 ----------
     def stopping(self) -> bool:
-        return self.mfa.tasker.stopping
+        return self.stop.is_set()
 
     def sleep(self, seconds: float) -> bool:
         """可被 MFA「停止」打断的等待；被打断返回 False。"""
@@ -159,16 +213,7 @@ class Scheduler(CustomAction):
         return not self.stopping()
 
     def flag(self, node: str) -> bool:
-        data = self.mfa.get_node_data(node) or {}
-        return bool(data.get("enabled", False))
-
-    def overrides(self) -> dict:
-        out = {}
-        for n in option_nodes():
-            data = self.mfa.get_node_data(n)
-            if data:
-                out[n] = data
-        return out
+        return bool(self.nodes.get(node, {}).get("enabled", False))
 
     # ---------- 游戏与连接 ----------
     def load_resource(self) -> bool:
@@ -231,7 +276,7 @@ class Scheduler(CustomAction):
     def run_entry(self, entry: str, label: str) -> bool:
         log(f"—— {label} 开始")
         t0 = time.monotonic()
-        job = self.tasker.post_task(entry, self.overrides())
+        job = self.tasker.post_task(entry, self.nodes)
         while not job.done:
             if self.stopping():
                 self.tasker.post_stop()
@@ -267,9 +312,8 @@ class Scheduler(CustomAction):
         return True
 
     # ---------- 主循环 ----------
-    def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
-        self.mfa = context
-        p = json.loads(argv.custom_action_param or "{}") or {}
+    def run(self) -> bool:
+        p = self.param
         interval = max(10.0, float(p.get("interval_minutes", 120))) * 60
         idle_need = max(0.0, float(p.get("idle_minutes", 10))) * 60
         max_cycles = int(p.get("max_cycles", 0))
@@ -317,3 +361,22 @@ class Scheduler(CustomAction):
             self.tasker.post_stop()
         log("常驻调度已停止")
         return True
+
+
+def main() -> int:
+    for s in (sys.stdin, sys.stdout, sys.stderr):
+        s.reconfigure(encoding="utf-8")
+    job = json.loads(sys.stdin.readline())
+    stop = threading.Event()
+
+    def watch_stdin():
+        sys.stdin.read()   # 一直等到 agent 关闭管道（停止）或 agent 退出
+        stop.set()
+
+    threading.Thread(target=watch_stdin, daemon=True).start()
+    Toolkit.init_option("./")
+    return 0 if Runner(job["param"], job["nodes"], stop).run() else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
