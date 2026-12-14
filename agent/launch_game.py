@@ -13,6 +13,7 @@ MFA 以 interface.json 所在目录为工作目录运行本脚本，资源路径
 用法: python agent/launch_game.py ['{"launcher_path": "..."}']
 """
 
+import ctypes
 import json
 import os
 import re
@@ -45,6 +46,20 @@ IDLE_TIMEOUT = 180        # 连续这么多秒认不出任何状态就放弃
 
 def log(msg: str) -> None:
     print(f"[launch_game] {msg}", flush=True)
+
+
+def wake_display() -> None:
+    """点亮显示器，并在本进程退出前不让它再关。
+
+    显示器因闲置关闭后，启动器（Electron）停止绘制，截图全黑，什么按钮都认不出来。
+    SetThreadExecutionState 只能防止关闭，叫不醒已经关掉的显示器，所以再让鼠标来回动 1 像素。
+    """
+    ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED = 0x80000000, 0x2, 0x1
+    ctypes.windll.kernel32.SetThreadExecutionState(
+        ctypes.c_uint(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED))
+    MOUSEEVENTF_MOVE = 0x1
+    ctypes.windll.user32.mouse_event(MOUSEEVENTF_MOVE, 1, 1, 0, 0)
+    ctypes.windll.user32.mouse_event(MOUSEEVENTF_MOVE, -1, -1, 0, 0)
 
 
 def find_window(cls: str, title: str):
@@ -148,6 +163,7 @@ def main() -> int:
         log("游戏已在运行，跳过启动")
         return 0
 
+    wake_display()
     exe = resolve_launcher(params)
     res = Resource()
     if not res.post_bundle(Path("resource").resolve()).wait().succeeded:
