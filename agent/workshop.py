@@ -1,6 +1,6 @@
 """工作工房（NO.23）「商品」页：做所有加星（★リスト内）的商品，金色优先，能做多少做多少。
 
-缺材料时：木炭 → 溶鉱炉，金属材料 → 精錬所（在详情弹窗的入手方法里跳转过去，做一批 ≤50）。
+缺材料时：木炭 → 溶鉱炉，金属材料 → 精錬所（在详情弹窗的入手方法里跳转过去，按 MAX 做一批）。
 布局和調理場基本一致（同一种「★リスト内」标签、右侧配方面板、左侧排队槽），
 所以直接复用 cooking.Kitchen，只改标签页位置和稀有度取色位置。
 """
@@ -63,13 +63,7 @@ class Workshop(Kitchen):
     def _find_by_name(self, name: str) -> Dish | None:
         key = name_key(name)
         self.to_all_tab()
-        self.scroll_top()
-        last = None
-        for page in range(10):
-            image = self.g.shot()
-            if self.same_grid(image, last):
-                break
-            last = image
+        for page, image in self.pages(10):
             for t in self.g.ocr(GRID_ROI, image):
                 text = re.sub(r"\s", "", t.text)
                 idx = text.find(key)
@@ -83,7 +77,6 @@ class Workshop(Kitchen):
                 got = self.panel_name()
                 if name_key(got) == key:
                     return Dish(got, "order", False, page, pos)
-            self.scroll_page()
         return None
 
     def back_to_shop(self) -> bool:
@@ -147,21 +140,24 @@ class WorkshopDaily(CustomAction):
     def materials(self, context: Context, k: Workshop, missing: list[Dish], batch_max: int, max_wait: int,
                   targets: dict[str, int] | None = None) -> bool:
         targets = targets or {}
-        wait_s = 0
         tried: set[str] = set()
         for d in missing:
             if k.g.stopping():
                 break
             if not k.select(d):
                 continue
-            _, ing = k.possible()   # 刷新 red_texts / ing_texts
+            can, ing = k.possible()   # 刷新 red_texts / ing_texts
+            if can < 0:
+                return False
             need = targets.get(d.name)
             if need:
                 # 订单商品：按「订单还差多少」算每种材料的缺口
                 short = [t for t, (h, n, _) in zip(k.ing_texts, ing) if h is not None and n and h < need * n]
             else:
                 short = list(k.red_texts)
-            for t in short:
+            for index, t in enumerate(short):
+                if k.g.stopping():
+                    return False
                 item, sources = k.open_source(t)
                 if not item or item in tried:
                     if not item:
@@ -178,23 +174,23 @@ class WorkshopDaily(CustomAction):
                     continue
                 k.g.click(952, src.cy, wait=3.0)   # 跳转到该设施（会自动选中这个材料）
                 can, _ = k.possible()
+                if can < 0:
+                    return False
                 if can > 0:
-                    n = min(can, batch_max, k.max_qty() or batch_max)
-                    if k.set_qty(n):
-                        wait_s = max(wait_s, k.time_seconds())
-                        if k.dry_run:
-                            log(f"[dry_run] {want} 生产 {item} ×{n}")
-                        elif k.start(n):
-                            log(f"{want} 生产 {item} ×{n}")
+                    n = k.queue_material(want, min(can, batch_max))
+                    if n is None:
+                        return False
+                    log(f"{want} {item} 本批 {n}")
                 else:
                     log(f"{want} 里 {item} 也做不了（可做 {can}），原料不足")
                 if not k.back_to_shop():
                     return False
-                if not k.select(d):
-                    break
-                k.possible()
+                # 只有还要点同一配方的下一种材料时，才需要重新定位该商品。
+                if index + 1 < len(short):
+                    if not k.select(d) or not k.set_qty(1):
+                        return False
 
-        wait_ms = min(wait_s + 5, max_wait) * 1000 if wait_s else 0
+        wait_ms = k.material_wait_ms(max_wait)
         log(f"材料等待 {wait_ms // 1000}s")
         context.override_pipeline({
             "WS_MatWait": {
@@ -219,8 +215,8 @@ class WorkshopDaily(CustomAction):
             can, _ = k.possible()
             n = min(can, need)
             log(f"订单商品 {d.name}: 还差 {need}，可做 {can}，做 {n}")
-            if n > 0:
-                k.produce(n, batch_max, 0)
+            if n < 0 or (n > 0 and not k.produce(n, batch_max, 0)):
+                return False
         for d in items:
             if d.possible <= 0:
                 continue
@@ -231,6 +227,6 @@ class WorkshopDaily(CustomAction):
                 continue
             can, _ = k.possible()
             log(f"{d.name} [{d.rarity}]: 可做 {can}")
-            if can > 0:
-                k.produce(can, batch_max, 0)
+            if can < 0 or (can > 0 and not k.produce(can, batch_max, 0)):
+                return False
         return True

@@ -3,9 +3,7 @@
 规则（来自用户）：
 - 带「★リスト内」的料理才做；金色料理拿去卖，蓝色料理喂奇波
 - 金色优先做右上角带绿色上升箭头的；能做多少做多少（gold_ratio 默认 1.0）
-- 剩下的材料做蓝色料理（每道做到能做的最大值）
-- 金色料理都做不了时，改做兜底料理（默认クロディキャンディ）
-- 单批最多 50 份；调理场有 4 个排队槽
+- 剩下的排队槽做加星的非金色料理，单批上限以游戏 MAX 为准
 
 调用前提：已在調理場界面。
 """
@@ -62,6 +60,7 @@ class Kitchen:
     def __init__(self, game: Game):
         self.g = game
         self.dry_run = False
+        self.ready_at: dict[str, float] = {}
 
     # ---------- 列表 ----------
     def to_all_tab(self) -> None:
@@ -69,6 +68,8 @@ class Kitchen:
 
     def scroll_top(self) -> None:
         for _ in range(4):
+            if self.g.stopping():
+                return
             self.g.swipe(GRID_SWIPE_X, 260, GRID_SWIPE_X, 600, 400, wait=0.4)
         time.sleep(0.8)
 
@@ -116,28 +117,37 @@ class Kitchen:
         if a is None or b is None:
             return False
         x, y, w, h = GRID_ROI
-        diff = abs(a[y:y + h, x:x + w].astype(int) - b[y:y + h, x:x + w].astype(int)).mean()
+        diff = np.abs(np.subtract(a[y:y + h, x:x + w], b[y:y + h, x:x + w], dtype=np.int16)).mean()
         return diff < 4
+
+    def pages(self, max_pages: int = 15):
+        """从顶部逐页读取，列表不再移动时停止。"""
+        self.scroll_top()
+        last_image = None
+        for page in range(max_pages):
+            if self.g.stopping():
+                return
+            image = self.g.shot()
+            if self.same_grid(image, last_image):
+                return
+            last_image = image
+            yield page, image
+            if page + 1 < max_pages and not self.g.stopping():
+                self.scroll_page()
 
     def scan(self, max_pages: int = 15) -> list[Dish]:
         """从顶部逐页扫描加星料理：点开每张卡片读名字、可做数量。"""
         self.to_all_tab()
-        self.scroll_top()
         found: dict[str, Dish] = {}
-        last_image = None
-        for page in range(max_pages):
-            if self.g.stopping():
-                break
-            image = self.g.shot()
-            if self.same_grid(image, last_image):
-                break  # 滑不动了，到底
-            last_image = image
+        for page, image in self.pages(max_pages):
             cards = self.badges(image)
             log(f"第 {page} 页加星卡片位置: {cards}")
             if DEBUG_DIR:
                 from PIL import Image
                 Image.fromarray(image[:, :, ::-1]).save(f"{DEBUG_DIR}/cook_page_{page}.png")
             for cx, top in cards:
+                if self.g.stopping():
+                    return []
                 rarity = self.classify(image, cx, top)
                 arrow = self.has_arrow(image, cx, top)
                 self.g.click(cx, top + 40, wait=1.3)
@@ -147,7 +157,6 @@ class Kitchen:
                 can, ing = self.possible()
                 found[name] = Dish(name, rarity, arrow, page, (cx, top + 40), can)
                 log(f"加星料理: {name} [{rarity}]{' ↑' if arrow else ''} 可做 {can} 食材 {ing}")
-            self.scroll_page()
         return list(found.values())
 
     def select(self, dish: Dish) -> bool:
@@ -155,7 +164,11 @@ class Kitchen:
         self.to_all_tab()   # 从别的设施返回后可能停在其它标签页
         self.scroll_top()
         for _ in range(dish.page):
+            if self.g.stopping():
+                return False
             self.scroll_page()
+        if self.g.stopping():
+            return False
         self.g.click(*dish.pos, wait=1.3)
         got = self.panel_name()
         if got == dish.name:
@@ -164,26 +177,28 @@ class Kitchen:
         if not self.g.find_text(r"^.{2,5}(所|場|房|炉)$", [60, 112, 120, 30]):
             log("当前已不在设施界面（可能被网络重载甩回野外）")
             return False
-        self.scroll_top()
-        for _ in range(15):
-            image = self.g.shot()
+        for page, image in self.pages():
             for cx, top in self.badges(image):
+                if self.g.stopping():
+                    return False
                 self.g.click(cx, top + 40, wait=1.3)
                 if self.panel_name() == dish.name:
+                    dish.page, dish.pos = page, (cx, top + 40)
                     return True
-            self.scroll_page()
         log(f"找不到 {dish.name}")
         return False
 
     # ---------- 右侧配方面板 ----------
-    # 数量那一行在不同设施里 y 不一样（調理場 543、製粉所 553），用「MAX」字样定位
+    # 数量那一行在不同设施里 y 不一样（調理場 543、製粉所 553）
     qty_y = 543
 
-    def locate_qty_row(self) -> None:
+    def locate_qty_row(self) -> int | None:
         """数量数字在 MIN/MAX 之间；按数字所在行定位（「MAX」小字 OCR 读不出来）。"""
         t = self.g.find_text(r"^\d+$", [920, 522, 120, 48])
         if t:
             self.qty_y = t.cy
+            return int(t.text)
+        return None
 
     def _qty(self, x: int) -> tuple[int, int]:
         return x, self.qty_y
@@ -194,12 +209,17 @@ class Kitchen:
 
     def tap_times(self, pos: tuple[int, int], times: int) -> None:
         for _ in range(times):
+            if self.g.stopping():
+                return
             self.g.click(*pos, wait=0.12)
         time.sleep(0.6)
 
     def set_qty(self, n: int) -> bool:
         """用 MIN / MAX / − / ＋ 按钮把数量调到 n（直接在输入框里编辑不可靠）。"""
-        self.locate_qty_row()
+        if n < 1 or self.g.stopping():
+            return False
+        if self.locate_qty_row() == n:
+            return True
         self.g.click(*self._qty(QTY_MIN[0]), wait=0.6)
         cur = self.read_qty()
         if n == 1 and cur == 1:
@@ -209,6 +229,8 @@ class Kitchen:
         if top is None or n > top:
             log(f"数量设成 {n} 失败：最大只能 {top}")
             return False
+        if top == n:
+            return True
         if top - n <= n - 1:
             self.tap_times(self._qty(QTY_MINUS[0]), top - n)
         else:
@@ -330,12 +352,11 @@ class Kitchen:
 
     def time_seconds(self) -> int:
         """读生产按钮左侧的耗时（如「3分20秒」「48秒」）。"""
-        t = self.g.find_text(r"\d+秒|\d+分", [850, 585, 120, 26])
+        t = self.g.find_text(r"\d+\s*(?:時間|分|秒)", [850, 585, 120, 26])
         if not t:
             return 0
-        m = re.search(r"(?:(\d+)時間)?(?:(\d+)分)?(?:(\d+)秒)?", t.text)
-        h, mi, s = (int(x) if x else 0 for x in m.groups())
-        return h * 3600 + mi * 60 + s
+        units = {"時間": 3600, "分": 60, "秒": 1}
+        return sum(int(n) * units[unit] for n, unit in re.findall(r"(\d+)\s*(時間|分|秒)", t.text))
 
     def back_to_kitchen(self) -> None:
         self.g.click(1195, 135, wait=2.5)   # 右侧路径的第一个图标 = 料理
@@ -344,7 +365,8 @@ class Kitchen:
 
     def possible(self) -> tuple[int, list]:
         """返回 (可做数量, 食材)；读取失败时可做数量为 -1（不能当成缺料）。
-        有任何红字（不足）的食材 → 0；数量解析不出来时退而读 MAX（单批上限 50）。"""
+        有任何红字（不足）的食材 → 0；数量解析不出来时退而读 MAX。"""
+        self.red_texts, self.ing_texts = [], []
         if not self.set_qty(1):
             log("possible: 数量没能设成 1")
             return -1, []
@@ -356,59 +378,109 @@ class Kitchen:
             return 0, ing
         if all(h is not None for h, _, _ in ing):
             return int(min(h // n for h, n, _ in ing)), ing
-        self.g.click(*self._qty(QTY_MAX[0]), wait=0.6)
-        top = self.read_qty()
+        top = self.max_qty()
         self.g.click(*self._qty(QTY_MIN[0]), wait=0.4)
         return (top if top is not None else -1), ing
 
     def max_qty(self) -> int | None:
-        """点 MAX 读出当前能排的最大数量（受材料和单批上限限制），再点回 MIN。"""
+        """点 MAX 读出当前能排的最大数量，保留选中值供排产时复核。"""
         self.locate_qty_row()
         top = None
         for wait in (0.6, 1.2):   # 刚进设施时第一次点 MAX 偶尔没生效（读到 1），再点一次
+            if self.g.stopping():
+                return None
             self.g.click(*self._qty(QTY_MAX[0]), wait=wait)
             top = self.read_qty()
             if top is not None and top > 1:
                 break
-        self.g.click(*self._qty(QTY_MIN[0]), wait=0.4)
         return top
 
-    def free_slots(self) -> int:
-        return len([t for t in self.g.ocr(QUEUE_ROI) if "待機中" in t.text])
+    def free_slots(self) -> int | None:
+        # 每个槽位要么显示「待機中」，要么显示生产进度（如 0/100）。
+        for attempt in range(2):
+            if attempt:
+                time.sleep(0.4)
+            texts = [t.text for t in self.g.ocr(QUEUE_ROI)]
+            free = sum("待機中" in t for t in texts)
+            busy = sum(bool(re.search(r"\d+\s*/\s*\d+", t)) for t in texts)
+            if free + busy == 4:
+                return free
+        return None
 
     def start(self, n: int) -> bool:
         before = self.free_slots()
-        if before == 0:
-            log("排队槽已满")
+        if not before:
+            log("排队槽已满" if before == 0 else "读不出生产队列")
             return False
-        if not self.set_qty(n):
+        if not self.set_qty(n) or self.g.stopping():
             return False
         self.g.click(*START_BTN, wait=2.0)
-        after = self.free_slots()
-        if after < before:
-            log(f"开始生产 ×{n}（剩余空槽 {after}）")
-            return True
-        log(f"点了生産を開始但空槽没有减少（{before} → {after}）")
+        for attempt in range(3):
+            if self.g.stopping():
+                return False
+            if attempt:
+                time.sleep(0.8)
+            after = self.free_slots()
+            if after == before - 1:
+                log(f"开始生产 ×{n}（剩余空槽 {after}）")
+                return True
+        log(f"无法确认生产 ×{n}（空槽 {before} → {after}），不重复点击")
         return False
 
-    def produce(self, total: int, batch_max: int, keep_slots: int) -> int:
-        """分批生产 total 份，保留 keep_slots 个空槽。返回实际开始生产的份数。"""
+    def queue_material(self, facility: str, limit: int) -> int | None:
+        """同设施的原料依次生产，不同设施并行。只记录已确认排队的批次。"""
+        if not self.dry_run:
+            slots = self.free_slots()
+            if slots is None:
+                log(f"{facility} 读不出生产队列")
+                return None
+            if slots == 0:
+                log(f"{facility} 排队槽已满，留到下次")
+                return 0
+        top = self.max_qty()
+        if not top:
+            log(f"{facility} 读不出 MAX 数量")
+            return None
+        n = min(limit, top)
+        if n != top and not self.set_qty(n):
+            return None
+        duration = self.time_seconds()
+        if self.dry_run:
+            log(f"[dry_run] {facility} 计划生产 ×{n}")
+        elif not self.start(n):
+            return None
+        self.ready_at[facility] = max(time.monotonic(), self.ready_at.get(facility, 0)) + duration
+        return n
+
+    def material_wait_ms(self, max_wait: int) -> int:
+        if not self.ready_at:
+            return 0
+        remaining = max(0, math.ceil(max(self.ready_at.values()) - time.monotonic()))
+        return min(remaining + 5, max_wait) * 1000
+
+    def produce(self, total: int, batch_max: int, keep_slots: int) -> bool:
+        """分批生产，槽位用完属正常结束，无法确认排产则返回失败。"""
         if self.dry_run:
             log(f"[dry_run] 计划生产 ×{total}（单批 ≤{batch_max}，保留 {keep_slots} 个空槽，"
                 f"当前空槽 {self.free_slots()}）")
-            return total
+            return True
         done = 0
-        top = self.max_qty()   # 游戏里单批的实际上限（MAX 按钮给出的数量）
-        if top:
-            batch_max = min(batch_max, top)
-        while total - done > 0 and not self.g.stopping():
-            if self.free_slots() <= keep_slots:
+        while done < total and not self.g.stopping():
+            slots = self.free_slots()
+            if slots is None:
+                log("读不出生产队列")
+                return False
+            if slots <= keep_slots:
                 break
-            n = min(batch_max, total - done)
+            top = self.max_qty()
+            if not top:
+                log("读不出 MAX 数量")
+                return False
+            n = min(batch_max, top, total - done)
             if not self.start(n):
-                break
+                return False
             done += n
-        return done
+        return not self.g.stopping()
 
 
 
@@ -446,7 +518,6 @@ class MillDaily(CustomAction):
             return False
 
         crops: list[str] = []
-        wait_s = 0
         done: set[str] = set()
         leftover: dict[str, str] = {}   # 卡片文字 → 全名：做了一批后还能继续做的
         for _ in range(len(cards) + 3):
@@ -465,24 +536,18 @@ class MillDaily(CustomAction):
             if not name or short in skip or name in skip:
                 log(f"跳过 {name or t.text}")
                 continue
-            can, ing = k.possible()
+            can, _ = k.possible()
             if can < 0:
                 log(f"读不出 {name} 的可做数量，跳过")
                 continue
             if can > 0:
-                if k.free_slots() == 0 and not k.dry_run:
-                    log(f"{name}: 可做 {can}，但排队槽已满，留到下次")
-                    continue
-                n = min(can, per_item, k.max_qty() or per_item)   # 一批按 MAX（游戏的单批上限）
-                log(f"{name}: 可做 {can}，做 {n}")
-                if k.set_qty(n):
-                    wait_s = max(wait_s, k.time_seconds())
-                    if k.dry_run:
-                        log(f"[dry_run] 生产 {name} ×{n}")
-                    elif not k.start(n):
-                        log(f"{name} 没能开始生产")
-                    elif can > n:
-                        leftover[t.text] = name
+                n = k.queue_material("製粉所", min(can, per_item))
+                if n is None:
+                    log(f"{name} 排产失败")
+                    return False
+                log(f"{name}: 可做 {can}，本批 {n}")
+                if 0 < n < can:
+                    leftover[t.text] = name
                 continue
             # 灰色：原料不足 → 找出是哪种作物
             for red in list(k.red_texts):
@@ -509,17 +574,17 @@ class MillDaily(CustomAction):
             if can <= 0 or k.panel_name() != name:
                 leftover.pop(text)
                 continue
-            n = min(can, per_item, k.max_qty() or per_item)
-            if k.set_qty(n) and k.start(n):
-                log(f"{name}: 空槽加批 ×{n}")
-                wait_s = max(wait_s, k.time_seconds())
-                if can <= n:
-                    leftover.pop(text)
-            else:
+            n = k.queue_material("製粉所", min(can, per_item))
+            if n is None:
+                return False
+            if n == 0:
+                break
+            log(f"{name}: 空槽加批 ×{n}")
+            if can <= n:
                 leftover.pop(text)
 
         crops = sorted(set(c for c in crops if c))
-        wait_ms = min(wait_s + 5, max_wait) * 1000 if wait_s else 0
+        wait_ms = k.material_wait_ms(max_wait)
         log(f"製粉所等待 {wait_ms // 1000}s；需要补种: {crops or '无'}")
         context.override_pipeline({
             "Cook_MillWait": {"pre_delay": wait_ms},
@@ -573,7 +638,7 @@ class CookDaily(CustomAction):
                 return False
             target = max(1, math.floor(can * ratio)) if can else 0
             log(f"{d.name}: 可做 {can}，做 {target}")
-            if target and k.produce(target, batch_max, keep) == 0 and k.free_slots() > keep:
+            if target and not k.produce(target, batch_max, keep):
                 log(f"{d.name} 排产失败（不是缺料），为避免做错料理，停止本次烹饪")
                 return False
 
@@ -587,8 +652,8 @@ class CookDaily(CustomAction):
                 continue
             can, _ = k.possible()
             log(f"{d.name} [{d.rarity}]: 可做 {can}")
-            if can > 0:
-                k.produce(can, batch_max, 0)
+            if can < 0 or (can > 0 and not k.produce(can, batch_max, 0)):
+                return False
 
         missing = [d.name for d in golds if d.possible == 0]
         if missing:
