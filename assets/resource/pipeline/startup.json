@@ -11,6 +11,7 @@
             "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_CloseItemDetail",
             "[JumpBack]Common_CloseMaterialPicker",
+            "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_BackFromIrai",
             "StartUp_MainHud",
             "StartUp_Notice",
@@ -130,6 +131,7 @@
             "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_CloseItemDetail",
             "[JumpBack]Common_CloseMaterialPicker",
+            "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_BackFromIrai",
             "StartUp"
         ]

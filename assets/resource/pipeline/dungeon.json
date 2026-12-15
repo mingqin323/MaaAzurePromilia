@@ -10,6 +10,7 @@
             "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_CloseItemDetail",
             "[JumpBack]Common_CloseMaterialPicker",
+            "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_BackFromIrai",
             "DG_Equip",
             "DG_OpenDaily",
@@ -85,6 +86,7 @@
             "[JumpBack]Common_SurpriseToast",
             "[JumpBack]Common_CloseItemDetail",
             "[JumpBack]Common_CloseMaterialPicker",
+            "[JumpBack]Common_CloseItemsPopup",
             "[JumpBack]Common_BackFromIrai",
             "Dungeon"
         ]

@@ -29,9 +29,9 @@
         "post_delay": 1200
     },
     "Common_CloseItemsPopup": {
-        "desc": "关闭「獲得アイテム」弹窗（农园篮子等）：点右上角 X",
+        "desc": "关闭「獲得アイテム」弹窗（农园篮子等）：点右上角 X（OCR 有时把「ア」读成「了」：~獲得了イテム~）",
         "recognition": "OCR",
-        "expected": "獲得アイテム",
+        "expected": "獲得.?イテム|獲得アイテ",
         "roi": [540, 220, 200, 30],
         "action": "Click",
         "target": [1222, 162, 30, 30],
